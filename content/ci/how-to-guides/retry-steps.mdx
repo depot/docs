@@ -48,7 +48,7 @@ Allowed values are enforced at parse time. Values outside them are rejected befo
 ## Retry behavior
 
 - **When retries apply**:
-  - **Scope**: `retry:` is supported on `run:` (shell command) steps only. `retry:` on a `uses:` (action) step is rejected at parse time, because actions carry hidden `post:` and state machinery that is unsafe to re-run without special handling.
+  - **Scope**: `retry:` is supported on `run:` (shell command) steps only. `retry:` on a `uses:` (action) step is rejected at parse time.
   - **Trigger**: A retry happens on any failure (any non-zero exit code). There is no exit-code or output filtering so any failure re-runs the step.
 - **How attempts run**:
   - **Attempt count**: `retries: N` means up to `N + 1` total runs (1 initial run plus N retries). A step that succeeds on the first try runs exactly once.

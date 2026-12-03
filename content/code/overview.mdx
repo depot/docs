@@ -21,8 +21,6 @@ Create a repository in Depot, push to it as your daily driver, and trigger [Depo
 - **Reliable at scale**: Git objects are stored in blob storage and Git servers run as stateless, horizontally scalable workers instead of a persistent file server, which decouples storage from compute.
 - **Fast with Depot CI**: when a Depot Code repository is [mirrored](#feature-summary), Depot CI serves clones and fetches from Depot's own infrastructure instead of round-tripping to GitHub, so jobs get your code faster.
 
-{/* TODO: verify the reliability/scale claims with engineering before GA. */}
-
 ## Feature summary
 
 <table>
@@ -77,7 +75,6 @@ Create a repository in Depot, push to it as your daily driver, and trigger [Depo
         </ul>
       </td>
     </tr>
-    {/* TODO: add rows as the beta matures (SDK, access control, self-hosting). */}
   </tbody>
 </table>
 
@@ -88,8 +85,6 @@ Instead of the default Git server, Depot Code uses a diskless Git server that st
 The traditional hosting model uses a hub-and-spoke design that welds storage and compute together: pushes route through a proxy that streams updates across replicas running a multi-phase commit, and repos end up pinned to machines. You can't scale read/write capacity independently of storage capacity, so you have to provision for peak.
 
 Depot Code inverts the primitive. Git packfiles and their indexes become objects in blob storage, refs and metadata live in a transactional store, and Git servers become stateless workers you can scale horizontally.
-
-{/* TODO: add an architecture diagram and read/write path once internals are public. */}
 
 ## Running Depot CI workflows
 
@@ -121,11 +116,8 @@ Depot Code is free to use during the public beta.
 
 <FAQItem question="Do I have to move off GitHub to use Depot Code?">
   No. You can create a mirror repository that keeps a synced copy of an upstream GitHub repository, so your Depot CI
-  workflows are served by Depot without round-tripping to GitHub.{' '}
-  {/* TODO: confirm mirror replication direction/cadence and push-back to upstream. */}
+  workflows are served by Depot without round-tripping to GitHub.
 </FAQItem>
-
-{/* TODO: add FAQ entries for self-hosting, access control, SDK. */}
 
 </FAQSection>
 

@@ -10,7 +10,6 @@ Other Depot product CLI references:
 
 - [CLI overview and platform commands](/docs/cli/reference/overview)
 - [Container builds commands](/docs/cli/reference/container-builds)
-- [Agents commands](/docs/cli/reference/agents)
 
 ## `depot ci migrate`
 
@@ -277,7 +276,7 @@ depot ci run list --status failed
 ##### List failed runs for a pull request:
 
 ```bash
-depot ci run list --repo depot/api --status failed --pr 42
+depot ci run list --repo acme/api --status failed --pr 42
 ```
 
 ##### List workflow dispatch runs:
@@ -363,7 +362,7 @@ JSON response:
 {
   "org_id": "<org-id>",
   "run_id": "<run-id>",
-  "repo": "depot/api",
+  "repo": "acme/api",
   "ref": "refs/heads/main",
   "sha": "<merge-sha>",
   "head_sha": "<head-sha>",
@@ -429,7 +428,7 @@ depot ci workflow list --name deploy
 ##### Filter workflows by repo, status, and SHA:
 
 ```bash
-depot ci workflow list --repo depot/api --status failed --sha abc123
+depot ci workflow list --repo acme/api --status failed --sha abc123
 ```
 
 ##### List workflows as JSON:
@@ -446,7 +445,7 @@ JSON response:
     "workflow_id": "<workflow-id>",
     "name": "CI",
     "workflow_path": ".depot/workflows/ci.yml",
-    "repo": "depot/api",
+    "repo": "acme/api",
     "status": "finished",
     "trigger": "push",
     "run_id": "<run-id>",
@@ -517,7 +516,7 @@ JSON response:
   "org_id": "<org-id>",
   "run": {
     "run_id": "<run-id>",
-    "repo": "depot/api",
+    "repo": "acme/api",
     "ref": "refs/heads/main",
     "sha": "<merge-sha>",
     "head_sha": "<head-sha>",

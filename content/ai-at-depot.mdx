@@ -33,7 +33,7 @@ Added when you're signed in to the dashboard, scoped to resources in organizatio
 
 Depot CI generates an AI error summary after a job attempt fails. The summary appears in the workflow log viewer and includes what went wrong and a suggested next step or fix.
 
-The summary also stores relevant log lines so the dashboard can link the diagnosis back to the failed step. Behind the scenes, Depot waits briefly for job logs to flush, reads the tail of the failed attempt logs, includes the failed step and any error annotation, and asks the model for a diagnosis, possible fix, and relevant line references. Log content sent for analysis has already gone through the worker's secret masking before being stored.
+The summary also stores relevant log lines so the dashboard can link the diagnosis back to the failed step. To create the summary, Depot sends selected lines from the failed job's logs to an AI model, with the failed step and an error annotation when one is available. Depot masks secrets in job logs before it stores them, so the model receives the masked logs.
 
 ## Agent resources
 
