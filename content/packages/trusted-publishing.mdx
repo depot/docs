@@ -7,6 +7,8 @@ Trusted publishing lets a CI job publish to a Private repository without a store
 
 Use trusted publishing when you don't want a long-lived publish credential in your CI secret store. A trust policy names the CI workflow that can publish, so a leaked secret or an untrusted job can't publish in its place.
 
+Using Depot CI? Follow [Use Depot CI and runners](/docs/packages/authentication#use-depot-ci-and-runners) to publish with the credential your job already receives.
+
 ## Prerequisites
 
 - A Private repository to publish to. Trusted publishing tokens don't work through a Virtual repository, so publish to the Private repository's URL.
