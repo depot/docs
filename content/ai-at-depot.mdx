@@ -4,17 +4,17 @@ ogTitle: AI features and resources at Depot
 description: Learn about AI-based features in Depot and resources available for agents and LLMs.
 ---
 
-Depot uses AI in two complementary ways: product features that help people use Depot and machine-readable resources that help agents use Depot.
+Depot provides access to and uses AI in several ways: integrated AI products that complement and augment developer workflows, product features that help people use Depot, and machine-readable resources that help agents use Depot.
 
 ## AI product features
 
-We integrate AI into Depot so that you can find information and debug issues faster. We never use your data (usage or logs) to train models.
+We integrate AI into Depot so that you can find information, debug issues, run coding agents, and review code changes. We never use your data (usage or logs) to train models.
 
 ### Sherlock - Depot AI assistant
 
 Sherlock is Depot's AI assistant, available in the public docs and in the Depot dashboard. It answers questions about the Depot platform. In the docs it cites the pages it used. In the dashboard it adds authenticated context and infers the resource you mean from the page you're on, so on a build page you can ask "why did this build fail?" without copying anything. What it can do depends on where you ask.
 
-Open Sherlock from the **Ask AI** button in the dashboard sidebar, from **Analyze Build** or **Analyze Job** on a build or GitHub Actions job page, or from the **Ask Sherlock** link on a [Depot CI AI error summary](/docs/ai-at-depot#ai-error-summaries-in-depot-ci). Use it when you want a natural-language path through Depot docs or your dashboard data. Use the CLI or API when you need deterministic automation.
+Open Sherlock from **Ask AI** in the dashboard sidebar, **Analyze Build** on a build page, **Analyze Job** on a GitHub Actions job page, or **Analyze job** on a Depot CI job page. Use it when you want a natural-language path through Depot docs or your dashboard data. Use the CLI or API when you need deterministic automation.
 
 #### What Sherlock can do
 
@@ -31,11 +31,29 @@ Added when you're signed in to the dashboard, scoped to resources in organizatio
 
 ### AI error summaries in Depot CI
 
-Depot CI generates an AI error summary after a job attempt fails. The summary appears in the workflow log viewer and includes what went wrong and a suggested next step or fix.
+Depot CI uses an AI agent to search failed job logs and explain what went wrong. When a summary is available, the workflow log viewer shows the diagnosis, a suggested fix, and relevant log lines. Depot masks secrets in job logs before storing them, so the agent reads the masked logs.
 
-The summary also stores relevant log lines so the dashboard can link the diagnosis back to the failed step. Behind the scenes, Depot waits briefly for job logs to flush, reads the tail of the failed attempt logs, includes the failed step and any error annotation, and asks the model for a diagnosis, possible fix, and relevant line references. Log content sent for analysis has already gone through the worker's secret masking before being stored.
+See [AI failure diagnosis](/docs/ci/observability/depot-ci-metrics#ai-failure-diagnosis) for viewing summaries in the dashboard or retrieving them through the Depot CLI.
+
+### Managed agents
+
+[Depot Managed Agents](/docs/managed-agents/overview) connects your existing agent provider to [Depot Sandboxes](/docs/sandboxes/overview). Your agents get remote compute to write code, run tests, and execute commands. Depot creates the sandboxes and manages the provider's runner or worker, so you don't need to maintain that infrastructure yourself.
+
+Start sessions and interact with your agent through your provider. Use the **Managed Runs** page in the Depot dashboard to track run status, timing, and failure details across providers. The agent's conversation stays with your provider. See the [Managed Agents overview](/docs/managed-agents/overview) for supported providers and setup instructions.
+
+### Review agents
+
+[Depot Review Agents](/docs/review-agents/overview) reviews code changes using instructions you define. Each review agent has a prompt, a model, repositories to watch, and events that trigger a review. You can also start reviews manually. Use separate agents for concerns such as correctness or API compatibility.
+
+During a review, the agent reads the diff and surrounding code in a Depot sandbox. It can run commands, builds, and tests to check suspected issues. Each completed review returns a decision, a summary, and any findings with file references. Inspect the results in the Depot dashboard, or [publish results as GitHub checks](/docs/review-agents/review-results#see-results-in-github). See the [Review Agents quickstart](/docs/review-agents/quickstart) to set up your first review.
 
 ## Agent resources
+
+### MCP
+
+Depot's Model Context Protocol (MCP) server lets agents search documentation and use Depot API tools. Connect your MCP client to `https://mcp.depot.dev/mcp` and select your organization during sign-in. The tools act within that organization without requiring you to give the agent an API token.
+
+For an example, see [Analyze Depot usage with MCP](/docs/api/usage-analysis#mcp).
 
 ### Skills
 
@@ -56,9 +74,11 @@ Skills are especially useful when an agent is iterating in Depot CI. See [Use De
 
 ### Depot CI for coding agents
 
-[Depot CI](/docs/ci/overview) is built for programmatic use and is a natural fit for AI coding agents. Instead of the usual push-wait-guess cycle, an agent can run CI locally, read the failure, fix the code, and rerun, all in a closed loop from the terminal.
+[Depot CI](/docs/ci/overview) lets coding agents test local changes on Depot without committing or pushing. An agent can start a run from the terminal, inspect failures, fix the code, and run CI again.
 
-The key is `depot ci run`: it tests workflows against your local working tree without a commit or push, so an agent can iterate in a tight loop without polluting git history or waiting on remote CI. Paired with `depot ci status`, `depot ci logs`, and `depot ci ssh`, an agent can run a job, read the error, optionally drop into the running sandbox to debug, fix the code, and rerun until the build is green.
+See [Run workflows with local changes](/docs/ci/how-to-guides/manage-workflow-runs#run-workflows-with-local-changes) for setup requirements and how local changes are applied.
+
+Use `depot ci run` to start a run and `depot ci status` to check its progress. For failures, [`depot ci diagnose`](/docs/cli/reference/depot-ci#depot-ci-diagnose) returns available diagnoses, suggested fixes, and supporting log lines. The `--output json` flag gives agents structured results. Use `depot ci logs` or `depot ci ssh` for further investigation.
 
 Install [Depot skills](https://github.com/depot/skills) first so the agent knows the `depot ci` commands and how to drive the loop.
 
@@ -78,7 +98,7 @@ Every documentation, blog, changelog, and customer page is also available as raw
 
 Depot publishes two LLM-oriented text resources:
 
-- [`/llms.txt`](/llms.txt): an index of documentation, blog posts, changelog entries, and customer pages with titles, URLs, and descriptions.
+- [`/llms.txt`](/llms.txt): an index of products, pricing, guides, documentation, blog posts, changelog entries, and customer pages. Entries include titles and URLs, with descriptions where available.
 - [`/llms-all.txt`](/llms-all.txt): a concatenated Markdown export of all documentation pages.
 
 Use `/llms.txt` when an agent needs to discover the right page first. Use `/llms-all.txt` when an agent needs the full documentation corpus in one text file.

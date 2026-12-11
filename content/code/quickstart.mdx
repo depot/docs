@@ -41,7 +41,7 @@ Depot Code authenticates Git over HTTPS using a Depot access token as the passwo
 1. On the repository page in the Depot dashboard, click **Create access token**.
 2. Copy the token immediately. For security, it's shown only once.
 
-{/* TODO: confirm where access tokens are managed and their scope (org vs repo). */}
+The token is a user access token. It isn't limited to the repository. It has the same access as your Depot account in every organization you belong to. To revoke it, delete the **Depot Code** token in the **API Tokens** section of your [Account settings](/settings).
 
 ## Clone or push
 
@@ -70,7 +70,7 @@ To trial Depot Code alongside GitHub, keep GitHub as your `origin` remote and ad
 
 Depot Code repositories work with [Depot CI](/docs/ci/overview). To run CI, add a workflow file to `.depot/workflows/` in your repository, for example `.depot/workflows/ci.yml`, using GitHub Actions YAML syntax, then commit and push it.
 
-Depot Code repository events trigger CI only on `push`. When you push, Depot CI runs every workflow with an `on: push` trigger against the pushed commit.
+When you push, Depot CI runs every workflow with an `on: push` trigger against the pushed commit. You can also start a workflow with an `on.workflow_dispatch` trigger from the dashboard or with [`depot ci dispatch`](/docs/cli/reference/depot-ci#depot-ci-dispatch).
 
 To run a workflow without pushing, use [`depot ci run`](/docs/cli/reference/depot-ci#depot-ci-run). To select Depot Code in a checkout with GitHub or Origin remotes, add `--forge depot`.
 

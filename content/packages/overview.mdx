@@ -7,7 +7,7 @@ import {PackageManagerGrid} from '~/components/marketing/docs/common/PackageMana
 
 Depot Packages gives your team a place to publish private packages and install dependencies through Depot with your existing package managers.
 
-Start with the [quickstart](/docs/packages/quickstart) to create a Private repository and publish a package.
+Follow the [quickstart](/docs/packages/quickstart) to create a private repository and publish a package, or use one of the [built-in repositories](/docs/packages/overview#built-in-repositories).
 
 <PackageManagerGrid />
 
@@ -23,17 +23,31 @@ Each repository belongs to your organization and contains one package format. Ch
 
 To create a repository, see [manage repositories](/docs/packages/repositories#create-a-repository).
 
-### Built-in caches
+### Private repositories
 
-Depot provides a built-in Cache repository for common public registries, such as npm and PyPI. You can use a built-in cache without creating it. Configure your package manager to use it with the [guide for your package manager](#use-your-package-manager).
+Publish your team’s internal packages to a Private repository. Install those packages with your existing package manager.
 
-Administrators can change the policies and retention of a built-in cache. They can't change its upstream URL or delete it.
+### Cache repositories
+
+Use a Cache repository to install dependencies from an upstream registry. Depot stores downloaded files and reuses them for later requests. Create a repository for a custom upstream, or use one of the built-in repositories below.
+
+### Built-in repositories
+
+Depot provides built-in Cache repositories for common public registries, such as npm and PyPI. You can use a built-in cache repo without creating it. Configure your package manager to use it with the [guide for your package manager](#use-your-package-manager).
+
+Administrators can change the policies and retention of a built-in cache repo. They can't change its upstream URL or delete it.
 
 ### Virtual repositories
 
 A Virtual repository combines Private and Cache repositories of the same format behind one endpoint. Your team can install private packages and upstream dependencies from a single registry URL.
 
 You can also publish through a Virtual repository. Depot stores published packages in a Private source that you choose. To set one up, see [combine private and upstream packages](/docs/packages/repositories#combine-private-and-upstream-packages).
+
+## Security advisories
+
+Depot Packages checks upstream package names and versions against security advisories from [OSV.dev](https://osv.dev). You can view malicious-package warnings, vulnerability severity, and fixed versions in the Depot dashboard without configuring a policy. Checks cover Cargo, Composer, Maven, npm, NuGet, PyPI, and RubyGems packages supplied by Cache repositories. Private packages aren't included.
+
+Advisory findings don't block downloads by default. Add a policy at the organization, format, or repository level to block malicious packages or vulnerabilities at a chosen severity threshold. See [view advisory findings](/docs/packages/repositories#view-advisory-findings) and [block versions with security advisories](/docs/packages/repositories#block-versions-with-security-advisories).
 
 ## Share a repository with your team
 

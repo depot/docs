@@ -63,7 +63,15 @@ Scoping cache by repository has the following benefits:
 
 ### Branch isolation
 
-Depot Cache doesn't enforce cache isolation based on the branch that runs the job. Whether the branch is main or another topic branch, the cache contributes to the same namespace making it accessible to other jobs. This allows you to control your cache isolation based on how you format your cache keys.
+For entries saved through the GitHub Actions cache API, the branch or pull request that triggered a job determines which entries it can restore and where it can save new ones. Cache keys and `restore-keys` match entries within those scopes.
+
+| Job runs on                          | Can restore from                                                 | Can save to                |
+| ------------------------------------ | ---------------------------------------------------------------- | -------------------------- |
+| Default branch (for example, `main`) | Default branch only                                              | Default branch             |
+| Feature branch                       | Its own branch and the default branch                            | Its own branch only        |
+| Pull request (`pull_request`)        | The same pull request, its target branch, and the default branch | The same pull request only |
+
+Jobs with read-only cache access can restore matching entries from their allowed scopes, but can't save entries.
 
 ### Cache retention and limits
 

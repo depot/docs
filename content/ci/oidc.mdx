@@ -165,12 +165,16 @@ The general steps are the same for any OIDC-compatible provider:
 
 The following needs to change on the cloud provider side when moving from GitHub Actions to Depot CI:
 
-|                     | GitHub Actions                                                      | Depot CI                                                                                         |
-| ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Issuer (`iss`)      | `https://token.actions.githubusercontent.com`                       | `https://identity.depot.dev`                                                                     |
-| Subject (`sub`)     | `repo:owner/repo:ref:refs/heads/main`                               | `spiffe://identity.depot.dev/org/<orgID>/ci/github/<owner>/<repo>/ref/<ref>/sandbox/<sandboxID>` |
-| Repo/branch scoping | `sub` (encoded in the subject)                                      | `sub` (new format — see above)                                                                   |
-| JWKS endpoint       | `https://token.actions.githubusercontent.com/.well-known/jwks.json` | `https://identity.depot.dev/keys`                                                                |
+|                     | GitHub Actions                                                                                                    | Depot CI                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Issuer (`iss`)      | `https://token.actions.githubusercontent.com`                                                                     | `https://identity.depot.dev`                                                                     |
+| Subject (`sub`)     | Immutable: `repo:owner@123456/repo@456789:ref:refs/heads/main`<br />Legacy: `repo:owner/repo:ref:refs/heads/main` | `spiffe://identity.depot.dev/org/<orgID>/ci/github/<owner>/<repo>/ref/<ref>/sandbox/<sandboxID>` |
+| Repo/branch scoping | `sub` (encoded in the subject)                                                                                    | `sub` (Depot CI format, see above)                                                               |
+| JWKS endpoint       | `https://token.actions.githubusercontent.com/.well-known/jwks.json`                                               | `https://identity.depot.dev/keys`                                                                |
+
+GitHub.com uses the immutable subject format for repositories created after July 15, 2026, and for repositories renamed or transferred after that date. Other existing repositories keep the legacy format unless they opt in. The immutable format includes the owner and repository IDs after each name. See [Immutable subject claims for GitHub Actions OIDC tokens](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/).
+
+An AWS trust policy that matches only the legacy GitHub subject won't match the immutable format. Update the policy to match your repository's subject while keeping the intended branch or environment restriction. GitHub's change doesn't affect Depot CI's subject, which still uses owner and repository names.
 
 To use Depot CI with OIDC, follow these steps:
 

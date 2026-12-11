@@ -105,44 +105,6 @@ Several GitHub Actions can help manage disk space automatically. Popular options
 
 <DocsFeedbackWidget docSection="github-actions-disk-space" />
 
-## Error: `Failed to open the device 'kvm': No such file or directory`
-
-This error occurs when a workflow tries to use KVM hardware acceleration on a runner that doesn't expose `/dev/kvm`.
-You may see one of these errors:
-
-```text
-Failed to open the device 'kvm': No such file or directory
-Error: Process completed with exit code 1.
-```
-
-```text
-Could not access KVM kernel module: No such file or directory
-qemu-system-x86_64: failed to initialize kvm: No such file or directory
-```
-
-Depot GitHub Actions runners don't currently provide `/dev/kvm`. Nested virtualization support is available only in
-[Depot CI sandboxes](/docs/ci/overview#depot-ci-sandboxes), where `/dev/kvm` is enabled by default with no extra
-configuration.
-
-### How to resolve
-
-If the job requires KVM hardware acceleration, consider moving that workflow job to Depot CI. This is common for
-Android Emulator tests, QEMU/KVM workloads, VM-based end-to-end test environments, and other tools that require hardware
-virtualization inside the CI job:
-
-```yaml
-jobs:
-  android-tests:
-    runs-on: depot-ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: ./gradlew connectedAndroidTest
-```
-
-For migration steps, see the [Depot CI quickstart](/docs/ci/quickstart).
-
-<DocsFeedbackWidget docSection="github-actions-kvm-unavailable" />
-
 ## Error: `The self-hosted runner lost communication with the server`
 
 The following error typically indicates a temporary connectivity issue between the Depot runner and GitHub's servers:
@@ -213,6 +175,20 @@ If memory usage consistently runs high or maxes out:
 If you've verified these causes and the issue persists, [reach out to support](/help) with your workflow run URL and job details for further investigation.
 
 <DocsFeedbackWidget docSection="github-actions-operation-canceled" />
+
+## `Not authorized to perform sts:AssumeRoleWithWebIdentity`
+
+When `aws-actions/configure-aws-credentials` reports this error, your AWS role's trust policy may not match the GitHub OIDC token. GitHub issues tokens for jobs on Depot GitHub Actions runners, so GitHub's subject format applies.
+
+GitHub.com uses an immutable subject format for repositories created, renamed, or transferred after July 15, 2026. Other existing repositories keep the legacy format unless they opt in. A policy that matches `repo:owner/repo:ref:refs/heads/main` won't match the immutable subject `repo:owner@123456/repo@456789:ref:refs/heads/main`.
+
+### How to resolve
+
+Compare your repository's OIDC subject with the role's `token.actions.githubusercontent.com:sub` condition. GitHub provides a preview of the subject prefix through its OIDC settings API. See [Immutable subject claims for GitHub Actions OIDC tokens](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/).
+
+Update the trust policy to match the subject your repository uses, including the owner and repository IDs when present. Keep the intended branch or environment restriction rather than replacing the subject with a broad wildcard. Also check that the workflow has `permissions: id-token: write` and that the trust policy's audience matches the requested audience, normally `sts.amazonaws.com`.
+
+Depot CI uses a separate issuer and subject format. If your workflow runs on Depot CI, follow [OIDC with Depot CI](/docs/ci/oidc) instead.
 
 ## Error: `Unable to get ACTIONS_ID_TOKEN_REQUEST_URL env variable`
 
@@ -323,10 +299,9 @@ macOS build jobs may experience longer wait times to start processing when deman
 
 Apple's licensing requires a minimum 24-hour lease for macOS instances, which results in the following constraints:
 
-- **No autoscaling:** Unlike Linux and Windows runners that can spin up and down based on demand, macOS instances can't be dynamically provisioned.
-- **Fixed pool size:** Depot maintains a constant number of macOS runners that operate continuously.
+- **Pool size**: Depot maintains a base pool of macOS hosts and can allocate additional hosts when hardware is available. Limited hardware availability can delay capacity increases.
 - **First In, First Out (FIFO) processing:** Jobs process in the order they arrive.
-- **Jobs queue if demand spikes unexpectedly:** When demand exceeds the fixed macOS runner capacity, jobs enter a queue and wait for the next available runner.
+- **Jobs queue if demand spikes unexpectedly**: When demand exceeds the available macOS runner capacity, jobs enter a queue and wait for the next available runner.
 
 ### Dedicated macOS runners
 

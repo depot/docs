@@ -7,7 +7,7 @@ Start with the HTTP status or package-manager symptom. Check the endpoint on the
 
 ## 401 Unauthorized
 
-The client didn't send a valid Depot credential. For a personal login, run `depot login` and refresh `DEPOT_TOKEN` with `depot login token`. In CI, check that the injected `DEPOT_TOKEN` is present without printing it. Update any client credential file that contains an older token. If you used `depot packages configure`, rerun it to save the current token.
+The client didn't send a valid Depot credential. For a personal login, run `depot login` and refresh `DEPOT_TOKEN` with `depot login token`. In CI, check that the injected `DEPOT_TOKEN` is present without printing it. Depot CI doesn't supply `DEPOT_TOKEN` to jobs from untrusted pull requests or to jobs that run a reusable workflow from another repository. Update any client credential file that contains an older token. If you used `depot packages configure`, rerun it to save the current token.
 
 Every repository needs authentication, including built-in caches. A successful `depot login` doesn't configure package-manager routing by itself. Check the native configuration and environment-variable names in your client guide. Remove stale saved credentials when switching methods.
 
@@ -17,9 +17,17 @@ The command found an environment variable or project configuration file that tak
 
 ## 403 Forbidden
 
-The credential is valid but lacks access, or a dependency policy denied the request. Check that the organization ID in the URL matches the credential's organization. Readers can install but can't publish. Depot CI jobs can be read-only because of untrusted pull request or job security policies.
+The credential is valid but lacks access, or a dependency policy denied the request. Check that the organization ID in the URL matches the credential's organization. Readers can install but can't publish.
 
 If the error says a package is blocked, ask an administrator to inspect the repository and source policies. An allow rule doesn't override a block rule.
+
+## Install blocked by a security advisory
+
+A **Block** policy rule with an **Advisory condition** denied the version because an OSV.dev advisory affects it. Depot hides blocked versions from package metadata and returns `403` with the advisory ID, such as `GHSA-` or `MAL-`, when a client downloads a file directly.
+
+1. Run **Check a version** on your organization's [Package policies](/orgs/_/settings/packages) page to see the matching rule and open the advisory on OSV.dev.
+2. Upgrade the dependency to a version the advisory doesn't affect.
+3. If your organization accepts the risk or needs to install that version temporarily, ask an administrator to narrow or remove the blocking advisory rule. An **Allow** rule doesn't override a **Block** rule.
 
 ## 404 Not Found or no matching version
 

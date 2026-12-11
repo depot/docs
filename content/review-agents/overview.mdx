@@ -1,0 +1,64 @@
+---
+title: Review Agents
+ogTitle: Overview of Depot Review Agents
+description: Review code changes with custom agents, choose when they run, and inspect their findings in Depot.
+---
+
+import {AgentChecksDiagram} from '~/components/marketing/docs/common/AgentChecksDiagram'
+import {ReviewAgentsSimpleDiagram} from '~/components/marketing/docs/common/ReviewAgentsSimpleDiagram'
+
+Depot Review Agents review code changes using instructions you define. You can create review agents for specific concerns, like correctness or API compatibility, and customize the model, forge, repositories, and events that trigger a review.
+
+Depot runs each review agent in a Depot sandbox and reports its findings. You don't need to provision or maintain the infrastructure that runs the reviews.
+
+For GitHub repositories, Depot can also [publish results as GitHub checks](/docs/review-agents/review-results#see-results-in-github), with a link to the full review in Depot. For Entire repositories, Depot [publishes results as checks in Entire](/docs/review-agents/review-results#see-results-in-entire).
+
+## How review agents work
+
+An agent is a reusable reviewer: a prompt, a model choice, the repositories it watches, and the events that trigger a review.
+
+A review is one run of that agent against a specific code change, started by one of those events or manually.
+
+<ReviewAgentsSimpleDiagram />
+
+During a review, the agent reads the diff and the surrounding code in a Depot sandbox. To confirm a suspected issue, it can run commands, builds, and tests in a disposable copy of the checkout. The agent discards any changes it makes in the sandbox; changes aren't committed or pushed to your repository.
+
+Each completed review returns a decision and a summary. If the agent identifies issues, the result includes findings with references to relevant files. You can inspect the results in the Depot dashboard.
+
+When available, the review transcript shows the agent's messages, tool calls, and tool outputs. Use the transcript to verify what the agent read and ran and inspect the evidence behind its findings.
+
+## Choose what to review
+
+Use separate agents for concerns that need different instructions. For example, one agent can review behavior changes while another looks for API changes that break existing clients. Each agent produces its own review.
+
+One agent can watch repositories on [Depot Code](/docs/code/overview), [Origin](/docs/ci/integrations/origin), [Entire](/docs/ci/integrations/entire), and GitHub. Each event you select applies only to repositories from its provider. You can also choose a branch, commit, or revision range and kick off a manual run.
+
+### Example: API compatibility review agent
+
+This API compatibility agent watches two repositories. One review passes; the other identifies a breaking change.
+
+<AgentChecksDiagram />
+
+## Understand the result
+
+Each completed review has a status: **Passed**, **Passed with findings**, or **Needs changes**. Findings in a passing review are advisory; **Needs changes** means the agent recommends fixes before merging.
+
+If the agent cannot complete the review, Depot shows **Couldn’t finish** instead of a review decision. Retrying it adds a new attempt to the same review.
+
+A GitHub check shows the review's status on your commit or pull request and links to the full results in Depot. In Entire, a check shows the review's status on the pushed commit.
+
+See [Run reviews and read results](/docs/review-agents/review-results) for result states, retries, finding resolution, and revision selection.
+
+## Pricing
+
+Review agents use sandbox compute and model tokens, billed separately. For models, see [Models and pricing](/docs/review-agents/models-and-pricing). For plan details, see [Pricing](/pricing).
+
+- Review agents share one pool of included sandbox minutes with [Depot CI](/docs/ci/overview#pricing), [Depot Sandboxes](/docs/sandboxes/overview#pricing), and [Managed Agents](/docs/managed-agents/overview#pricing). Depot measures included minutes at 2 vCPUs.
+- Depot bills compute by the second, with no one-minute minimum per run.
+- After you use the shared allowance, additional compute costs $0.00005 per vCPU-second on Developer and Startup plans.
+
+## Next steps
+
+Start with the [quickstart](/docs/review-agents/quickstart), then [create your custom agents](/docs/review-agents/create-agents).
+
+To manage agents and run reviews from your terminal, see the [Review Agents CLI reference](/docs/cli/reference/agent-checks). The CLI doesn't accept Entire repositories yet, so configure agents for Entire repositories in the Depot dashboard.
