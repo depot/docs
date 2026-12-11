@@ -1,0 +1,91 @@
+---
+title: Quickstart for Review Agents
+ogTitle: Get started with Depot Review Agents
+description: Create a review agent and run your first review against a GitHub repository in Depot.
+---
+
+Create a Depot Review Agent to review a code change for correctness, then inspect the results.
+
+## Prerequisites
+
+- The owner role in a Depot organization.
+- A GitHub repository with at least one commit and permission to install the Depot Code Access and Depot Checks apps.
+
+Already have a connected [Depot Code](/docs/code/quickstart) or [Origin](/docs/ci/integrations/origin) repository? Skip the GitHub connection step and select that repository instead.
+
+To review an Entire repository, [connect your Entire project](/docs/ci/integrations/entire#connect-your-entire-project), then [create an agent](/docs/review-agents/create-agents) that watches the repository. With the **New commits pushed** event selected, the agent reviews each branch push and [publishes a check in Entire](/docs/review-agents/review-results#see-results-in-entire).
+
+## Connect your GitHub repository
+
+Review agents use two GitHub apps. The Depot Code Access app lets agents read your repository. The Depot Checks app publishes review results as GitHub checks on your commits and pull requests. If you already use Depot CI with this GitHub repository, the Depot Code Access app is already installed.
+
+1. Go to **Organization Settings** and click [Connections](/orgs/_/settings/connections).
+2. In the **GitHub Code Access** section, click **Connect to GitHub**.
+3. Install the app on the account or organization that owns your repository.
+4. Under [GitHub Checks](/orgs/_/settings/connections#github-checks), click **Connect Depot Checks** for the same account.
+5. Grant the Depot Checks app access to your repository.
+
+If you skip the Depot Checks app, reviews still run, but their results appear only in Depot. Your commits and pull requests don't show a GitHub check.
+
+## Create your first agent
+
+1. Go to [Review Agents](/orgs/_/agents/checks).
+2. Use the form under **Create a review agent**. If your organization already has agents, open **Agents** and click **New agent**.
+3. Enter `Correctness review` in **Name**.
+4. Paste these instructions into **Prompt**:
+
+   ```text
+   Review the change for correctness. Trace the changed code and its callers.
+   Report concrete bugs introduced by the change, with the affected file and line.
+   Explain the conditions that cause each bug and its effect on users.
+   Ignore style preferences and unrelated existing issues.
+   Fail only when a correctness bug means the change should not merge as-is.
+   Otherwise, pass with advisory findings if needed.
+   ```
+
+5. Keep **Model** set to **Default**.
+6. Keep **Reasoning effort** set to **Default**.
+7. Select your repository under **Repositories**.
+8. Clear every event under **Run automatically on** to start with manual reviews only.
+9. Click **Create agent**.
+
+Your agent is ready to review the selected repository. Clearing the events lets you evaluate the agent before enabling automatic runs.
+
+## Run a review
+
+1. Click **Run a review**.
+2. Select your repository.
+3. Under **Reviewers**, select **Correctness review**.
+4. Clear any other selected agents.
+5. Leave the revision fields empty to review the changes introduced by the latest commit on the default branch.
+6. Click **Run review**.
+
+The new review appears in **Reviews**, first as **Queued**, then **Running**. For a repository's first commit, the review compares the commit against an empty tree.
+
+## Read the result
+
+1. Select the review in **Reviews**.
+2. Read the status and **Summary**.
+3. Inspect any findings and their file locations.
+4. Expand **Transcript**, when available, to inspect the agent's session.
+
+Results:
+
+- **Passed** means the agent completed the review without findings.
+- **Passed with findings** means the agent has advice but does not reject the change.
+- **Needs changes** means the agent decided the change should not merge as-is.
+- **Couldn't finish** means execution failed before the agent completed its review.
+
+## Enable automatic reviews
+
+1. Open **Agents** and select **Correctness review**.
+2. Under **Edit agent**, choose when the agent runs in **Run automatically on**. For this GitHub example, select the pull request events.
+3. Click **Save changes**.
+
+The agent runs on the selected events in the selected repository. For example, **New PR commits pushed** starts a review when you push commits to an open pull request. Automatic pull request reviews skip drafts, closed pull requests, and GitHub pull requests from forks. See [Automatic events](/docs/review-agents/create-agents#automatic-events) for the full event list.
+
+## Next steps
+
+- [Create custom agents](/docs/review-agents/create-agents)
+- [Run reviews and read results](/docs/review-agents/review-results)
+- [Use Review Agents from the CLI](/docs/cli/reference/agent-checks)

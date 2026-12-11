@@ -292,7 +292,7 @@ Error: failed to receive status: rpc error: code = Unavailable desc = error read
 
 This error indicates that the connection between Depot CLI and the Depot builder dropped during the build. BuildKit requires the client to remain connected throughout the build process.
 
-Once the Depot runner detects that BuildKit is running, our API establishes a connection with the host running Depot CLI. This connection must remain stable for the duration of the build. If the connection drops (even briefly), BuildKit interprets this as the client disconnecting and cancels the build.
+The Depot CLI stays connected to the builder for the whole build. This connection must remain stable for the duration of the build. If the connection drops (even briefly), BuildKit interprets this as the client disconnecting and cancels the build.
 
 ### How to resolve
 

@@ -10,7 +10,6 @@ Other Depot product CLI references:
 
 - [CLI overview and platform commands](/docs/cli/reference/overview)
 - [Container builds commands](/docs/cli/reference/container-builds)
-- [Agents commands](/docs/cli/reference/agents)
 
 ## `depot ci migrate`
 
@@ -277,7 +276,7 @@ depot ci run list --status failed
 ##### List failed runs for a pull request:
 
 ```bash
-depot ci run list --repo depot/api --status failed --pr 42
+depot ci run list --repo acme/api --status failed --pr 42
 ```
 
 ##### List workflow dispatch runs:
@@ -363,7 +362,7 @@ JSON response:
 {
   "org_id": "<org-id>",
   "run_id": "<run-id>",
-  "repo": "depot/api",
+  "repo": "acme/api",
   "ref": "refs/heads/main",
   "sha": "<merge-sha>",
   "head_sha": "<head-sha>",
@@ -429,7 +428,7 @@ depot ci workflow list --name deploy
 ##### Filter workflows by repo, status, and SHA:
 
 ```bash
-depot ci workflow list --repo depot/api --status failed --sha abc123
+depot ci workflow list --repo acme/api --status failed --sha abc123
 ```
 
 ##### List workflows as JSON:
@@ -446,7 +445,7 @@ JSON response:
     "workflow_id": "<workflow-id>",
     "name": "CI",
     "workflow_path": ".depot/workflows/ci.yml",
-    "repo": "depot/api",
+    "repo": "acme/api",
     "status": "finished",
     "trigger": "push",
     "run_id": "<run-id>",
@@ -517,7 +516,7 @@ JSON response:
   "org_id": "<org-id>",
   "run": {
     "run_id": "<run-id>",
-    "repo": "depot/api",
+    "repo": "acme/api",
     "ref": "refs/heads/main",
     "sha": "<merge-sha>",
     "head_sha": "<head-sha>",
@@ -997,6 +996,83 @@ depot ci logs <attempt-id> --output json --output-file logs.jsonl
 ```
 
 `--output-file` doesn't work with `--follow`.
+
+---
+
+## `depot ci steps`
+
+Fetches recorded execution steps and timings for one Depot CI job attempt.
+
+```bash
+depot ci steps <attempt-id>
+```
+
+Use an attempt ID from [`depot ci status`](#depot-ci-status) or [`depot ci workflow show`](#depot-ci-workflow-show). The command doesn't accept run, workflow, or job IDs. Pass the attempt ID as a positional argument or with `--attempt`, but not both.
+
+The default text output lists each step's number, ID, key, name, status, result, execution attempt count, duration, and start and completion timestamps. Durations appear in seconds; missing durations appear as `-`.
+
+### Flags
+
+| Flag                      | Description                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `--attempt <attempt-id>`  | Job attempt ID, as an alternative to the positional argument                                    |
+| `--output <format>`, `-o` | Output format: `text` (default) or `json`                                                       |
+| `--org <id>`              | Organization that owns the attempt. Defaults to the CLI's current organization when configured. |
+| `--token <token>`         | Depot API token                                                                                 |
+
+### Examples
+
+#### Select the organization
+
+If the attempt belongs to a different organization from your CLI's current organization, pass `--org`:
+
+```bash
+depot ci steps <attempt-id> --org <org-id>
+```
+
+An organization mismatch can return `not_found: Attempt not found` even when the attempt exists. Use `depot org show` to check the current organization and `depot org list` to find the organization ID.
+
+#### Export step timings as JSON
+
+```bash
+depot ci steps --attempt <attempt-id> --org <org-id> --output json
+```
+
+Example JSON response:
+
+```json
+{
+  "attempt_id": "<attempt-id>",
+  "job_id": "<job-id>",
+  "attempt_status": "finished",
+  "available": true,
+  "complete": true,
+  "truncated": false,
+  "steps": [
+    {
+      "step_key": "<step-key>",
+      "step_id": "test",
+      "number": 2,
+      "name": "Run tests",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-30T12:00:00.000Z",
+      "completed_at": "2026-11-30T12:00:01.250Z",
+      "duration_ms": "1250",
+      "attempt": 1
+    }
+  ]
+}
+```
+
+### Timing availability
+
+- **`available`**: Whether Depot has recorded a progress or completion report for the attempt. Older attempts can have no recorded timings. In text mode, the command explains that no timings were recorded and exits successfully.
+- **`complete`**: Whether Depot has recorded the final step report. A progress snapshot can be available before completion or remain after an interrupted attempt.
+- **`truncated`**: Whether the recorded step metadata exceeded the capture limit. When true, the response contains only part of the step data.
+- **`duration_ms`**: The recorded elapsed duration in milliseconds, encoded as a string in JSON. The field is absent for running or skipped steps, or when timestamps are missing or invalid. Missing data doesn't mean zero duration.
+
+Depot doesn't estimate step durations from log timestamps. For cache hits, durations measure time spent in the attempt, not time saved by the cache.
 
 ---
 
