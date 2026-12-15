@@ -120,15 +120,11 @@ Could not access KVM kernel module: No such file or directory
 qemu-system-x86_64: failed to initialize kvm: No such file or directory
 ```
 
-Depot GitHub Actions runners don't provide `/dev/kvm`. [Depot CI sandboxes](/docs/ci/overview#depot-ci-sandboxes) don't
-provide `/dev/kvm` by default.
+Depot GitHub Actions runners and [Depot CI sandboxes](/docs/ci/overview#depot-ci-sandboxes) don't provide `/dev/kvm`.
 
 ### How to resolve
 
 Run the job without KVM hardware acceleration. For example, use software emulation if your tool supports it.
-
-Depot CI has a limited-availability option that provides `/dev/kvm` on x86-64 (amd64) sandboxes. To request access,
-[contact support](/help).
 
 <DocsFeedbackWidget docSection="github-actions-kvm-unavailable" />
 
