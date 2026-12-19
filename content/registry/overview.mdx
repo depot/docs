@@ -4,9 +4,9 @@ ogTitle: Overview of Depot Registry
 description: An OCI-compliant container registry for storing, managing, and distributing container images and artifacts. Use it as an ephemeral build store or a full primary registry.
 ---
 
-The **Depot Registry** is an OCI-compliant container registry for storing, managing, and distributing container images and artifacts. You can use it with container builds as a lightweight ephemeral store for build output, and as a full primary registry for all your images.
+Depot Registry hosts private container images and OCI artifacts. You can push images built with any tool using the Docker CLI, then pull them in CI or wherever you deploy. Each Depot organization gets its own registry, and registry access tokens let you limit access to specific repositories.
 
-See the [quickstart](/docs/registry/quickstart) to get started.
+Follow the [quickstart](/docs/registry/quickstart) to push your first image. If you build images with Depot, you can also save build output directly with `depot build --save`.
 
 ## How it works
 

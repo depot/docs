@@ -107,15 +107,18 @@ The following labels are available:
 
 ## macOS runners
 
-macOS runners use instances with M2 chips running macOS 14 or 15, or M4 chips running macOS 26. Their EBS volume is provisioned with 12000 IOPS and 1000 MB/s throughput. Like the Linux runners, the macOS runners also have a disk accelerator.
+macOS runners use instances with M2 chips running macOS 15, or M4 chips running macOS 26 and 27. Instances with M2 chips serve workloads from an EBS volume, that is provisioned with 12000 IOPS and 1000 MB/s throughput.
+Instances with M4 chips serve builds from an NVMe SSD. Like the Linux runners, the macOS 15 runners also have a disk accelerator.
 
 The following labels are available:
 
 | Label                                   | CPUs | Memory | Disk size | Disk accelerator size | Per-minute price |
 | :-------------------------------------- | :--- | :----- | :-------- | :-------------------- | :--------------- |
-| `depot-macos-26` (`depot-macos-latest`) | 8    | 24 GB  | 400 GB    | 2 GB                  | $0.08            |
-| `depot-macos-15`                        | 8    | 24 GB  | 400 GB    | 2 GB                  | $0.08            |
-| `depot-macos-14`                        | 8    | 24 GB  | 400 GB    | 2 GB                  | $0.08            |
+| `depot-macos-27` (`depot-macos-latest`) | 8    | 20 GB  | 400 GB    | -                     | $0.08            |
+| `depot-macos-26`                        | 8    | 20 GB  | 400 GB    | -                     | $0.08            |
+| `depot-macos-15`                        | 7    | 17 GB  | 400 GB    | 2 GB                  | $0.08            |
+
+The CPU and memory columns show what your job gets. On M2 hosts, `depot-macos-15` jobs get 7 CPUs and 17 GB of memory. Of the host's 24 GB of memory, Depot reserves 5 GB for the host and 2 GB for the disk accelerator. On M4 hosts, `depot-macos-26` and `depot-macos-27` jobs get 8 CPUs and 20 GB of memory, with no disk accelerator.
 
 **Note:** due to licensing constraints from Apple, our macOS runner capacity is not fully elastic like our other runner types. We periodically update capacity to match demand, but macOS jobs can experience longer queue times during times of high demand.
 
@@ -134,9 +137,9 @@ If you'd like to see what tools and software are installed in each runner image,
 
 - [`depot-ubuntu-24.04`](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md) and `depot-ubuntu-latest`
 - [`depot-ubuntu-22.04`](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Readme.md)
-- [`depot-macos-26`](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md) and `depot-macos-latest`
+- [`depot-macos-27`](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md) and `depot-macos-latest`
+- [`depot-macos-26`](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)
 - [`depot-macos-15`](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)
-- [`depot-macos-14`](https://github.com/actions/runner-images/blob/main/images/macos/macos-14-Readme.md)
 - [`depot-windows-2025`](https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md) and `depot-windows-latest`
 - [`depot-windows-2022`](https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md)
 

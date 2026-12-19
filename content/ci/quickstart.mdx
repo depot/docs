@@ -4,6 +4,8 @@ ogTitle: Getting started with Depot CI
 description: Get started with Depot CI to run your GitHub Actions workflows on a fast and reliable engine built for engineers and agents.
 ---
 
+import {NoteCallout} from '~/components/blog/NoteCallout'
+
 Migrate your GitHub Actions workflows to run entirely on Depot compute with built-in job visibility, debuggability, and control.
 
 During migration and testing, we recommend keeping your GitHub Actions workflows running alongside your Depot CI workflows.
@@ -34,7 +36,7 @@ Install the [Depot CLI](/docs/cli/reference/overview) on your machine to work wi
 
 ## Connect to GitHub
 
-Depot CI uses the Depot Code Access app to read your repository and register workflow triggers. If you use Claude Code remote agent on Depot, you already have this installed.
+Depot CI uses the Depot Code Access app to read your repository and register workflow triggers. If you already connected GitHub to Depot, check that the Depot Code Access app has access to the repository you want to use.
 
 1. Go to [Organization Settings](/orgs/_/settings) in your Depot dashboard.
 2. In the **GitHub Code Access** section, click **Connect to GitHub**.
@@ -63,6 +65,11 @@ Other files can include helper scripts, configuration files, and non-workflow YA
 After migration, the command reports any secrets and variables referenced by the migrated workflows. To import them, see [Import secrets and variables](#import-secrets-and-variables) below.
 
 For a full description of flags and subcommands, see [`depot ci migrate`](/docs/cli/reference/depot-ci#depot-ci-migrate) in the Depot CLI reference.
+
+<NoteCallout>
+  **Depot Registry**: Docker pulls in Depot CI workflow steps require explicit authentication. See [Pull in Depot
+  CI](/docs/registry/pull-through-cache#pull-in-depot-ci).
+</NoteCallout>
 
 ### Sandbox labels and sizes
 

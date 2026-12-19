@@ -299,7 +299,7 @@ A `Sandbox` instance exposes read-only properties describing its current state, 
 - **exitCode**: exit code of the sandbox's main process.
 - **errorMessage**: a description of the failure when the sandbox ended with an error.
 - **env**: the environment variables the server merges into every command run on the sandbox.
-- **activeCpuUsageMs**: total CPU time used, in milliseconds. Only populated once the sandbox has stopped, and only when server-side metering is in place; otherwise undefined.
+- **activeCpuUsageMs**: total CPU time used, in milliseconds. Only populated once the sandbox has stopped, and only when Depot has recorded usage for the sandbox; otherwise undefined.
 - **networkUsage**: bytes sent and received, as `{ingressBytes, egressBytes}`. Populated under the same conditions as `activeCpuUsageMs`.
 
 ## Command execution
@@ -424,7 +424,7 @@ for await (const entry of sandbox.logs.tail({entries: 100})) {
 Each method returns an async iterable of `LogEntry` records:
 
 - **message**: UTF-8 text, with line delimiters removed during capture.
-- **source**: `stdout`, `stderr`, or `unknown`. System records are reserved for Depot staff and aren't returned to customers.
+- **source**: `stdout`, `stderr`, or `unknown`.
 - **timestamp**: the record's timestamp as a `Date`.
 - **objectId**: the sandbox ID.
 - **contextIds**: command context IDs associated with the record.

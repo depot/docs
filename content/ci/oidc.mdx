@@ -67,7 +67,12 @@ The sub claim is how you restrict a trust policy to a specific org, repository, 
 
 The `ci/origin` form applies only to Origin-hosted repositories. For these, `<owner>/<repo>` is the Origin namespace and repository name. GitHub triggers runs for an Origin repository mirrored from GitHub, so those runs use the `ci/github` form. For Entire repositories, see [Authenticate to cloud providers with OIDC](/docs/ci/integrations/entire#authenticate-to-cloud-providers-with-oidc).
 
-The `ci/code` form applies only to standalone Depot Code repositories, which have no GitHub upstream. A Depot Code repository that mirrors a GitHub repository uses the `ci/github` form. Depot Code accepts a push to a mirror only after GitHub accepts it, so the commit always exists on GitHub.
+The `ci/code` form applies to standalone Depot Code repositories, which have no GitHub upstream, and to some runs of a Depot Code repository that mirrors a GitHub repository. For a mirror, the form depends on what triggered the run:
+
+- A push, whether made to GitHub or to Depot Code, triggers a GitHub run, which uses the `ci/github` form with the GitHub owner and repository. Depot Code accepts a push to a mirror only after GitHub accepts it, so the commit always exists on GitHub.
+- A release published in Depot Code triggers a Depot Code run, which uses the `ci/code` form.
+
+A trust policy for a mirror that matches only `ci/github` accepts the mirror's GitHub runs and refuses its Depot Code runs.
 
 Runs for Origin-hosted repositories and standalone Depot Code repositories previously used `ci/github` in the `sub` claim. If a trust policy matches an Origin-hosted repository with `ci/github`, change it to `ci/origin`. If a trust policy matches a standalone Depot Code repository with `ci/github`, change it to `ci/code`.
 
@@ -165,12 +170,16 @@ The general steps are the same for any OIDC-compatible provider:
 
 The following needs to change on the cloud provider side when moving from GitHub Actions to Depot CI:
 
-|                     | GitHub Actions                                                      | Depot CI                                                                                         |
-| ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Issuer (`iss`)      | `https://token.actions.githubusercontent.com`                       | `https://identity.depot.dev`                                                                     |
-| Subject (`sub`)     | `repo:owner/repo:ref:refs/heads/main`                               | `spiffe://identity.depot.dev/org/<orgID>/ci/github/<owner>/<repo>/ref/<ref>/sandbox/<sandboxID>` |
-| Repo/branch scoping | `sub` (encoded in the subject)                                      | `sub` (new format — see above)                                                                   |
-| JWKS endpoint       | `https://token.actions.githubusercontent.com/.well-known/jwks.json` | `https://identity.depot.dev/keys`                                                                |
+|                     | GitHub Actions                                                                                                    | Depot CI                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Issuer (`iss`)      | `https://token.actions.githubusercontent.com`                                                                     | `https://identity.depot.dev`                                                                     |
+| Subject (`sub`)     | Immutable: `repo:owner@123456/repo@456789:ref:refs/heads/main`<br />Legacy: `repo:owner/repo:ref:refs/heads/main` | `spiffe://identity.depot.dev/org/<orgID>/ci/github/<owner>/<repo>/ref/<ref>/sandbox/<sandboxID>` |
+| Repo/branch scoping | `sub` (encoded in the subject)                                                                                    | `sub` (Depot CI format, see above)                                                               |
+| JWKS endpoint       | `https://token.actions.githubusercontent.com/.well-known/jwks.json`                                               | `https://identity.depot.dev/keys`                                                                |
+
+GitHub.com uses the immutable subject format for repositories created after July 15, 2026, and for repositories renamed or transferred after that date. Other existing repositories keep the legacy format unless they opt in. The immutable format includes the owner and repository IDs after each name. See [Immutable subject claims for GitHub Actions OIDC tokens](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/).
+
+An AWS trust policy that matches only the legacy GitHub subject won't match the immutable format. Update the policy to match your repository's subject while keeping the intended branch or environment restriction. GitHub's change doesn't affect Depot CI's subject, which still uses owner and repository names.
 
 To use Depot CI with OIDC, follow these steps:
 
@@ -250,12 +259,12 @@ The forge assigns the `repository_id` and `repository_owner_id` values. The valu
 
 Two forges can use the same ID for different repositories or owners. If a trust policy matches `repository_id` or `repository_owner_id`, also match `forge`.
 
-A Depot Code repository that mirrors a GitHub repository reports `forge: github` and the GitHub IDs.
+A push run of a Depot Code repository that mirrors a GitHub repository reports `forge: github` and the GitHub IDs. The mirror's Depot Code runs report `forge: code` and the Depot Code IDs.
 
 ### Depot-specific claims
 
-| Claim    | Description                                                                                                                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `org_id` | Depot organization ID                                                                                                                                                                             |
-| `job_id` | Depot CI job ID                                                                                                                                                                                   |
-| `forge`  | Forge that hosts the repository: `github`, `entire`, `origin`, or `code`. When `sub` includes a forge segment, the two values match. A Depot Code mirror of a GitHub repository reports `github`. |
+| Claim    | Description                                                                                                                                                                                                     |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `org_id` | Depot organization ID                                                                                                                                                                                           |
+| `job_id` | Depot CI job ID                                                                                                                                                                                                 |
+| `forge`  | Forge that hosts the repository: `github`, `entire`, `origin`, or `code`. When `sub` includes a forge segment, the two values match. A push run of a Depot Code mirror of a GitHub repository reports `github`. |
