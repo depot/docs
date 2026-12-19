@@ -30,7 +30,7 @@ jobs:
           path: test-results/
 ```
 
-Depot CI uses native sandbox OIDC for authentication automatically. You don't need a `DEPOT_TOKEN` secret and you don't need to set `id-token: write` when this action runs in Depot CI.
+In Depot CI, the action authenticates automatically. You don't need a `DEPOT_TOKEN` secret and you don't need to set `id-token: write` when this action runs in Depot CI.
 
 `if: ${{ !cancelled() }}` makes sure the action runs even when an earlier step (like your tests) fails, which is when you most want the results uploaded. The action still skips when the job is cancelled.
 

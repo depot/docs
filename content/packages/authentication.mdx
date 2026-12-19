@@ -3,7 +3,13 @@ title: Authentication and CI
 description: Use personal login credentials locally and the appropriate Depot credentials in CI.
 ---
 
-Use `depot login` and `depot packages configure` for local development. In CI, use an existing Depot job or runner token when available, publish with [trusted publishing](/docs/packages/trusted-publishing), or supply an explicit credential from your CI secret store.
+Use `depot login` and `depot packages configure` for local development.
+
+In CI, choose one of these authentication methods:
+
+- Use an existing Depot CI job token or Depot GitHub Actions runner token when available.
+- Publish with [trusted publishing](/docs/packages/trusted-publishing).
+- Supply a credential from your CI secret store.
 
 Package managers must authenticate to read metadata, download packages, and publish. A repository that caches a public upstream still requires Depot authentication. Service discovery and signed download URLs don't require a second login.
 
@@ -23,7 +29,7 @@ Package managers must authenticate to read metadata, download packages, and publ
 
 3. Run the package manager normally.
 
-To configure a client by hand instead, follow the native configuration in your [client guide](/docs/packages/overview#use-your-package-manager). The guides use native client configuration and environment variables. No Depot package-manager adapter is required.
+To configure your package manager manually, follow your [client guide](/docs/packages/overview#use-your-package-manager). The guides use native client configuration and environment variables. No Depot package-manager adapter is required.
 
 Configuration containing only repository URLs and environment-variable references can be shared. Don't commit credential files or URLs containing tokens. Environment variables are available to child processes; run `unset DEPOT_TOKEN` when finished.
 
@@ -41,7 +47,7 @@ pnpm and Cargo get the current token from the Depot CLI each time they need it, 
 
 All other clients save a copy of the token in their own configuration files. Only the file owner can read those files. Rerun the command when your token changes.
 
-The command changes only Depot entries and keeps your other settings. It stops with an error, instead of reporting success, when an environment variable or project configuration file would override the new settings. Remove that setting, then rerun the command. The output lists every file it changed.
+The command changes only Depot entries and keeps your other settings. If an environment variable or project configuration file would override the new settings, the command stops with an error. Remove the conflicting setting, then rerun the command. The output lists every file the command changed.
 
 ### Route the default public registry through Depot
 
@@ -57,33 +63,39 @@ Each client guide lists the options for that client.
 
 ## Understand permissions
 
+Your personal login inherits your organization role. Member is the least privileged role you can assign. Members can download packages and publish to repositories that accept uploads.
+
 The following permissions apply across repositories in the token's organization:
 
 | Credential                             | Read packages                | Publish packages             | Configure repositories and delete packages |
 | -------------------------------------- | ---------------------------- | ---------------------------- | ------------------------------------------ |
 | Personal login, owner or administrator | Yes                          | Yes                          | Yes                                        |
 | Personal login, member                 | Yes                          | Yes                          | No                                         |
-| Personal login, reader                 | Yes                          | No                           | No                                         |
 | Depot runner token                     | Yes                          | Yes                          | No                                         |
-| Depot CI job token                     | Yes                          | Unless the job is read-only  | No                                         |
+| Depot CI job token                     | Yes                          | Yes                          | No                                         |
 | Organization token                     | Yes                          | Yes                          | Yes                                        |
 | Trusted publishing token               | Where a trust policy matches | Where a trust policy matches | No                                         |
 
 A repository must also support publishing. Cache repositories are read-only. For a Virtual repository, select a Private source in **Publish packages to** under **Settings**, **Sources and publishing**.
 
-An organization token grants administrative access to all package repositories in that organization. Don't create one as the default way to install packages. A helper doesn't make an organization token narrower.
+An organization token grants administrative access to all package repositories in that organization. Don’t use an organization token as the default credential for installing packages. Using a credential helper doesn’t reduce the token’s permissions.
 
 ## Use Depot CI and runners
 
-Depot CI supplies a `DEPOT_TOKEN` to jobs. Keep that credential when configuring Packages; don't replace it with a personal or organization token. On Depot runners, use the existing runner credential when it's available to the process. Package-manager routing still needs configuration.
+Depot CI supplies a `DEPOT_TOKEN` to most jobs. Keep that credential when configuring Packages; don't replace it with a personal or organization token. On Depot runners, use the existing runner credential when it's available to the process. Package-manager routing still needs configuration.
 
 Follow the routing and authentication configuration in your client guide, then run its install or publish command. Use the injected `DEPOT_TOKEN` directly. If a client requires a credential file, create it inside the job with restricted permissions and exclude it from caches and artifacts.
 
-Depot CI job tokens can publish by default. Untrusted pull request jobs are read-only. An explicit no-write job policy also prevents publishing. The registry recognizes `allowPackageWrites`; when it's absent, it uses `allowArtifactWrites`. These are job security policy fields, not a per-repository list of approved release workflows. Runner tokens have write permission, so keep them out of untrusted workloads.
+A Depot CI job token can read and publish packages. Depot doesn't supply `DEPOT_TOKEN` to these jobs:
+
+- Jobs from untrusted pull requests, such as pull requests from forks.
+- Jobs that run a reusable workflow from another repository, including a repository in the same organization.
+
+Depot decides this for each job. You can't change it in your organization or repository settings. On Depot GitHub Actions runners, the runner’s Depot credential also allows package publishing. Don’t expose that credential to untrusted code.
 
 ## Use external CI
 
-Store a Depot credential with access to the target organization in your CI provider's secret store and expose it as `DEPOT_TOKEN` only to steps that need Packages. Then apply the native configuration in your client guide and run the install command.
+Store a Depot credential with access to the target organization in your CI provider’s secret store. Expose the credential as `DEPOT_TOKEN` only to steps that need Depot Packages. Then apply the native configuration in your client guide and run the install command.
 
 Choose the credential's identity and permissions deliberately. A user token follows that user's organization membership. An organization token has administrative permissions. A GitHub `GITHUB_TOKEN` is not a Depot package credential. Avoid exposing publish credentials to untrusted pull request code.
 
@@ -91,7 +103,11 @@ For a publish step, use a Private repository or a Virtual repository with publis
 
 ## Publish without a stored token
 
-To publish from GitHub Actions, GitLab CI/CD, or another CI system that issues OpenID Connect (OIDC) ID tokens, add a trust policy to the Private repository. The job then exchanges its ID token for a Depot token that expires after 15 minutes, so you don't store a publish credential in CI. The token can publish only to Private repositories whose trust policies match the ID token, and it doesn't work through a Virtual repository. See [trusted publishing](/docs/packages/trusted-publishing).
+To publish from GitHub Actions, GitLab CI/CD, or another CI system that issues OpenID Connect (OIDC) ID tokens, add a trust policy to the Private repository.
+
+The job exchanges its ID token for a Depot token that expires after 15 minutes. You don’t need to store a publish credential in CI.
+
+The token can publish only to Private repositories whose trust policies match the ID token. It doesn’t work through a Virtual repository. See [trusted publishing](/docs/packages/trusted-publishing).
 
 ## Use environment variables
 

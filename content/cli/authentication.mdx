@@ -113,6 +113,13 @@ Trust relationship tokens have the same permissions as project tokens.
 
 After its first successful use, a GitHub trust relationship is tied to that repository. It keeps working if you rename or transfer the repository, and a different repository that later takes the old name can't use it.
 
+#### Restrict a GitHub trust relationship to a workflow or branches
+
+To limit which workflow runs can use a GitHub trust relationship, fill in either optional field. To change them later, open the relationship's menu and click **Edit trust relationship**.
+
+- **Workflow file**: The path of the only workflow file that can authenticate, such as `.github/workflows/build.yml`. Depot compares it with the `workflow_ref` claim in GitHub's OIDC token, not the workflow's `name`.
+- **Allowed branches**: A comma-separated list of branch names, such as `main, release/v1`. Depot compares them with the `ref` claim, so runs for tags and pull requests can't authenticate.
+
 ### Add a trust relationship for GitLab CI
 
 1. Go to your [Projects page](/orgs/_/projects) in the Depot dashboard.
