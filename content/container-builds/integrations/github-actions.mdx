@@ -89,6 +89,8 @@ The `permissions` block grants the workflow access to the repository contents an
 
 After its first successful use, a GitHub trust relationship is tied to that repository. It keeps working if you rename or transfer the repository, and a different repository that later takes the old name can't use it.
 
+To allow only one workflow file or specific branches, see [Restrict a GitHub trust relationship to a workflow or branches](/docs/cli/authentication#restrict-a-github-trust-relationship-to-a-workflow-or-branches).
+
 If you can't use OIDC, you can pass a [project token](/docs/cli/authentication#project-tokens) or [user access token](/docs/cli/authentication#user-access-tokens) via the `token` input or `DEPOT_TOKEN` environment variable instead.
 
 ## Registry examples

@@ -123,8 +123,9 @@ analytics are ingested.
 When a response contains `nextPageToken`, pass it as `pageToken` with the same filters and time range. Page tokens are
 opaque and bound to both the authenticated organization and the original request.
 
-The `dataThrough` field tells you how current the response is. Jobs come from Depot's transactional store. Logs,
-analytics, recommendations, and test-result summaries can lag while telemetry is ingested.
+The `dataThrough` field reports the cutoff time for the response. Log search results are complete through that time.
+Recent jobs, analytics, recommendations, and test-result summaries can still be missing before that time while Depot
+processes them.
 
 ## Terminate a job
 

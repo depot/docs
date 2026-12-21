@@ -28,6 +28,21 @@ jobs:
 
 For a step-by-step guide, see the [quickstart](/docs/github-actions/quickstart).
 
+## Run Depot runners in your own AWS account
+
+By default, Depot runners run in Depot's cloud. If your security or compliance policy requires CI compute to stay in your own cloud, Depot can run the same runners in your AWS account with [Depot Managed](/docs/managed/overview).
+
+With Depot Managed, Depot deploys its data plane into a dedicated sub-account of your AWS organization. Runner instances and cache data live in that sub-account. Your workflows don't change. Jobs still use `runs-on: depot-ubuntu-24.04` and the other Depot labels, and GitHub still orchestrates the workflow.
+
+You don't operate the runners yourself. Depot Managed is still a fully managed service, and the Depot team is on call for the deployment. You keep control over the parts that usually drive teams to self-host:
+
+- **Data residency**: Build and cache data stay in your AWS account.
+- **Private network access**: Runners can reach private resources over VPC peering, and traffic to Depot can stay on AWS PrivateLink.
+- **Cost control**: Compute runs on your AWS bill, so existing discounts and credits apply. You can also pay for Depot Managed through AWS Marketplace.
+- **GPUs**: If you have GPU capacity in your account, Depot can build a custom runner image for GPU workloads.
+
+Depot Managed is available on the Business plan and is enabled per organization. To set it up, [contact us](mailto:contact@depot.dev). For the deployment steps, see [Depot Managed on AWS](/docs/managed/on-aws).
+
 ## Feature summary
 
 <table>
@@ -87,12 +102,12 @@ For a step-by-step guide, see the [quickstart](/docs/github-actions/quickstart).
     </tr>
     <tr>
       <td>
-        <strong>Flexible cache isolation</strong>
+        <strong>Branch isolation for GitHub Actions cache</strong>
       </td>
       <td>
         <ul>
-          <li>Cache isn't isolated by branch. Cache entries from <code>main</code> and other branches contribute to the same namespace, making them accessible to all jobs.</li>
-          <li>Control your cache isolation based on how you format your cache keys.</li>
+          <li>Feature branches can reuse the default branch's cache. Pull requests can also reuse their target branch's cache.</li>
+          <li>See which entries each job can <a href="/docs/cache/integrations/github-actions#branch-isolation">restore and save</a>.</li>
         </ul>
       </td>
     </tr>
@@ -144,11 +159,11 @@ For a step-by-step guide, see the [quickstart](/docs/github-actions/quickstart).
     </tr>
     <tr>
       <td>
-        <strong>Egress filtering</strong>
+        <strong>Network policies</strong>
       </td>
       <td>
         <ul>
-          <li>Control which external services your GitHub Actions runners can connect to with configurable allow and deny rules for IPs, CIDRs, or hostnames. For details, see [Apply egress filters to GitHub Actions runners](/docs/github-actions/how-to-guides/egress-filtering).</li>
+          <li>Control which external services your GitHub Actions runners can connect to with reusable allow and deny profiles for hostnames, domains, IP addresses, or CIDR ranges. For details, see <a href="/docs/network-policies">Network policies</a>.</li>
         </ul>
       </td>
     </tr>
