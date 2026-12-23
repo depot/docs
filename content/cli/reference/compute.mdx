@@ -1,11 +1,21 @@
 ---
 title: 'Depot CLI: Compute commands reference'
 ogTitle: 'Depot CLI: Compute commands reference'
-description: Reference for running commands and opening terminals on Depot CI compute instances.
+description: Reference for running commands and opening terminals in Depot sandboxes and CI compute instances.
 ---
 
-The `depot sandbox` command interacts with an existing Depot CI compute instance. These commands require the compute's
-sandbox ID and its parent session ID; they do not create or stop compute instances.
+The `depot sandbox` command runs commands in an existing compute instance, identified by its sandbox ID. It works with
+sandboxes created through the [Sandbox SDK](/docs/sandboxes/overview), the API, or the Depot MCP server, and with Depot CI
+jobs, GitHub Actions runners, and Managed Agents. It does not create or stop compute instances.
+
+Any organization member can use these commands, with two exceptions that require an organization Owner or a non-reader
+organization token:
+
+- Managed Agents sandboxes
+- Sandboxes with repository- or environment-scoped secrets
+
+Commands that you run with `depot sandbox` do not receive the environment variables or secrets configured on a sandbox
+created through the SDK, the API, or the MCP server. To run a command with them, use the Sandbox SDK.
 
 Authenticate with `depot login`, `DEPOT_TOKEN`, or `--token`. If your user belongs to multiple organizations, pass
 `--org <organization-id>`.
@@ -18,17 +28,16 @@ flags are not parsed by the Depot CLI.
 ```shell
 depot sandbox exec \
   --sandbox-id <sandbox-id> \
-  --session-id <session-id> \
   -- /bin/bash -lc 'whoami'
 ```
 
-| Name         | Description                             |
-| ------------ | --------------------------------------- |
-| `sandbox-id` | Compute instance ID                     |
-| `session-id` | Session containing the compute instance |
-| `timeout`    | Execution timeout in milliseconds       |
-| `org`        | Depot organization ID                   |
-| `token`      | Depot API token                         |
+| Name         | Description                                       |
+| ------------ | ------------------------------------------------- |
+| `sandbox-id` | Compute instance ID                               |
+| `session-id` | Optional. Session containing the compute instance |
+| `timeout`    | Execution timeout in milliseconds                 |
+| `org`        | Depot organization ID                             |
+| `token`      | Depot API token                                   |
 
 ## `depot sandbox exec-pipe`
 
@@ -37,7 +46,6 @@ Execute a command, then stream standard input from the local process to the remo
 ```shell
 tar czf - ./src | depot sandbox exec-pipe \
   --sandbox-id <sandbox-id> \
-  --session-id <session-id> \
   -- /bin/bash -lc 'tar xzf - -C /workspace'
 ```
 
@@ -48,8 +56,8 @@ tar czf - ./src | depot sandbox exec-pipe \
 Open an interactive pseudo-terminal on a compute instance.
 
 ```shell
-depot sandbox pty --sandbox-id <sandbox-id> --session-id <session-id>
-depot sandbox pty --sandbox-id <sandbox-id> --session-id <session-id> --cwd /workspace --env FOO=bar
+depot sandbox pty --sandbox-id <sandbox-id>
+depot sandbox pty --sandbox-id <sandbox-id> --cwd /workspace --env FOO=bar
 ```
 
 | Name         | Description                                                               |
@@ -57,6 +65,6 @@ depot sandbox pty --sandbox-id <sandbox-id> --session-id <session-id> --cwd /wor
 | `cwd`        | Initial working directory; defaults to the compute user's home directory  |
 | `env`        | Environment variable in `KEY=VALUE` form; may be specified more than once |
 | `sandbox-id` | Compute instance ID                                                       |
-| `session-id` | Session containing the compute instance                                   |
+| `session-id` | Optional. Session containing the compute instance                         |
 | `org`        | Depot organization ID                                                     |
 | `token`      | Depot API token                                                           |
