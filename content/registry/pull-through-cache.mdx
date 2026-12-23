@@ -57,6 +57,12 @@ Create a [registry access token](/docs/registry/quickstart#create-a-registry-acc
 
 You can also authenticate with an OIDC token that Depot accepts if its identity matches a project's trust relationship in the registry's organization. GitHub Actions OIDC tokens must use the audience `https://depot.dev`. See [Authentication and permissions](/docs/registry/overview#authentication-and-permissions).
 
+Depot uses the upstream credentials you configured to fetch the image. You don't need those credentials on the machine pulling from Depot.
+
+Tokens from `depot pull-token --project <project-id>` only cover that project's repository paths. They don't grant access to a separately named pull-through repository.
+
+### Pull locally
+
 Log in with the username `x-token` and enter the registry access token at the password prompt:
 
 ```shell
@@ -69,9 +75,32 @@ Pull the image using its Depot repository name and upstream tag:
 docker pull <org-id>.registry.depot.dev/<repository>:<tag>
 ```
 
-Depot uses the upstream credentials you configured to fetch the image. You don't need those credentials on the machine pulling from Depot.
+### Pull in Depot CI
 
-Tokens from `depot pull-token --project <project-id>` only cover that project's repository paths. They don't grant access to a separately named pull-through repository.
+For Docker pulls in workflow steps, authenticate to Depot Registry explicitly. If your workflow relies on automatic registry authentication on Depot GitHub Actions runners, add a login step when migrating to Depot CI.
+
+Save the registry access token from [Pull a cached image](#pull-a-cached-image) as a [Depot CI secret](/docs/ci/how-to-guides/manage-secrets-and-variables#add-a-secret) named `DEPOT_REGISTRY_TOKEN`.
+
+In your `.depot/workflows/` workflow, add the login step before any steps that pull images from the registry. The following example logs in and pulls a cached image. Replace `<org-id>`, `<repository>`, and `<tag>` with your organization ID, Depot repository name, and upstream image tag:
+
+```yaml
+name: Pull a cached image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pull:
+    runs-on: depot-ubuntu-24.04
+    steps:
+      - name: Log in to Depot Registry
+        env:
+          DEPOT_REGISTRY_TOKEN: ${{ secrets.DEPOT_REGISTRY_TOKEN }}
+        run: |
+          printf '%s' "$DEPOT_REGISTRY_TOKEN" | docker login <org-id>.registry.depot.dev -u x-token --password-stdin
+      - name: Pull the cached image
+        run: docker pull <org-id>.registry.depot.dev/<repository>:<tag>
+```
 
 ### Upstream tag updates
 
