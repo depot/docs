@@ -25,11 +25,15 @@ jobs:
   sync:
     name: Sync
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      !contains(github.event.head_commit.message, 'Update content from depot/app')
     needs:
       - lint
     steps:
       - name: Trigger sync workflow
-        run: gh workflow run docs-sync.yml --repo depot/app --ref main
+        run: gh workflow run docs-sync.yml --repo depot/app --ref main -f before="$BEFORE" -f after="$AFTER"
         env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
           GH_TOKEN: ${{ secrets.BOT_GITHUB_SECRET }}
