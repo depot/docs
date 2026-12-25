@@ -95,7 +95,7 @@ Options (`CreateSandboxOpts`):
 - **architecture**: `'amd64'` for x86-64 or `'arm64'` for ARM64. Defaults to `'amd64'`, or the snapshot's architecture when restoring. A custom image must support the selected architecture.
 - **resources**: the compute to request, as `{vcpus?, memoryMb?, diskGb?}`, each a positive integer. The server fills a default for any field you omit: 2 vCPUs, 4096 MB of memory, and 100 GB of disk. Sandboxes support 2 to 64 vCPUs. Disk must be large enough to hold the base image, so very small values fail to start.
 - **env**: environment variables for the sandbox. The server merges these into every command it runs. When a command sets the same variable, the command's value wins.
-- **timeoutMinutes**: requested lifetime in minutes, measured from when the sandbox is created (including provisioning time). Defaults to 120 minutes. The maximum sandbox lifetime is 24 hours.
+- **timeoutMinutes**: requested lifetime in minutes, measured from when the sandbox is created (including provisioning time). Defaults to 120 minutes. There is no maximum lifetime.
 - **configuration**: [Depot CI secrets](#use-depot-ci-secrets) to inject into commands, as `{secrets, environment?, repository?}`.
 - **disableTailnet**: set to `true` to prevent the sandbox from automatically joining your organization's configured and enabled [Tailscale tailnet](#tailscale).
 - **disableDepotCache**: set to `true` to disable automatic [Depot Cache configuration](#depot-cache).
@@ -276,13 +276,15 @@ The `signal` option (for example `{signal: 'SIGKILL'}`) is accepted but currentl
 
 ### Set the timeout
 
-`sandbox.setTimeout` resets a running sandbox's expiry to a fresh deadline, measured from when the server handles the request. The server clamps the new deadline to the sandbox's absolute maximum lifetime. The call throws if the sandbox has not started, has already expired, or has reached a terminal status.
+`sandbox.setTimeout` resets a running sandbox's expiry to a fresh deadline, measured from when the server handles the request. There is no maximum timeout or total lifetime. The call throws if the sandbox has not started, has already expired, or has reached a terminal status.
 
 ```typescript
 await sandbox.setTimeout({timeoutMinutes: 240})
 ```
 
 To keep a sandbox alive while it's in active use, call `setTimeout` on an interval shorter than the timeout you set. When the calls stop, the server terminates the sandbox once the deadline lapses.
+
+You can't restart a sandbox that has ended. To keep its files, [take a snapshot](#snapshot-and-resume) while the sandbox is still running.
 
 ### Sandbox properties
 
