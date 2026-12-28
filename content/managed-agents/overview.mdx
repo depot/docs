@@ -78,11 +78,30 @@ View the status of your agents on the [Managed Runs page](/orgs/_/agent-runs) in
 
 A session can continue across multiple sandbox runs. You can send another message in the same conversation through your provider, even after the previous sandbox stops.
 
+An idle sandbox doesn't need to stay running for you to continue the conversation.
+
 Depot automatically saves workspace snapshots. When the session needs a new sandbox, Depot restores the latest available snapshot before starting the agent.
 
 Snapshots preserve files, not running processes. Changes made after the last successful snapshot might not be available when the session resumes.
 
 For your own agents or other workloads, the [Sandbox SDK](/docs/api/sandbox-sdk-reference#snapshot-and-resume) exposes file-based snapshots through `sandbox.snapshot()` and `Sandbox.create(client, {snapshot})`.
+
+## Manage compute usage
+
+To end work you no longer need, stop it through your provider first. If a Depot run remains active afterward, you can [stop that run](#stop-a-run). Closing your laptop or the provider's page doesn't stop the work.
+
+After an agent finishes a reply, its sandbox can stay available for a follow-up or save files before stopping. The timing depends on your provider: [Amp](/docs/managed-agents/amp#when-the-orb-stops), [Claude Code](/docs/managed-agents/claude-code-self-hosted#when-the-runner-stops), [Claude Managed Agents](/docs/managed-agents/claude-managed-agents#when-the-worker-stops), [Devin](/docs/managed-agents/devin#when-the-session-stops), or [OpenAI](/docs/managed-agents/openai#when-depot-releases-an-idle-sandbox).
+
+### Billable waiting and failure cases
+
+You pay for sandbox compute time, including time when the agent isn't producing a reply:
+
+- **Setup and waiting**: Preparing the environment, restoring or saving files, waiting for a follow-up, and waiting for input or approval can all count toward usage.
+- **Failed or cancelled runs**: You're still charged for the compute a run uses, even if the task fails or you cancel it.
+- **Errors while stopping**: If stopping the sandbox fails, it can keep adding to your usage. Check the error and retry [Stop run](#stop-a-run).
+- **Additional runs**: Stopping a Depot run only stops its current sandbox. Your provider may treat the stop as an error and retry, creating a new billable sandbox. Stop unwanted work through your provider first, and disable any automatic retries in your application.
+
+Depot's compute charges are separate from your provider's model usage and subscription. See [pricing](#pricing) for included usage, rates, and how sandbox size affects cost. If you use Devin, [environment cache refreshes](/docs/managed-agents/devin#environment-cache-refreshes) can also add compute usage.
 
 ## Depot Cache
 
@@ -93,6 +112,8 @@ Managed Agents automatically configures [Depot Cache](/docs/cache/overview) in a
 Agent sandboxes automatically join your organization's [Tailscale tailnet](/docs/integrations/tailscale) when the integration is configured and enabled for sandboxes. Your agent's commands can access private services, such as databases, through the tailnet.
 
 Agent sandboxes use your organization's configured Tailscale tags. Your tailnet access rules determine which private resources agents can reach.
+
+To restrict which external hostnames, domains, IP addresses, or CIDR ranges a provider connection can reach, assign a profile in [**Settings** > **Network policies**](/orgs/_/settings/network-policies). For details, see [Network policies](/docs/network-policies).
 
 ## Track runs in Depot
 
@@ -117,9 +138,9 @@ These limits apply:
 
 ## Stop a run
 
-Organization owners see **Stop run** on a run that's still working. After you confirm, the run shows as **Cancelled**. Stopping a run releases its sandbox.
+Organization owners see **Stop run** on a run that's still working. After a successful stop, the run shows as **Cancelled** and its sandbox is released. Saving files and stopping the provider's worker can take time. If the stop returns an error, check the error and retry **Stop run**.
 
-Your provider may still show the conversation as active for a short time. With Claude Managed Agents, a command that's already on its way can still run for a few seconds after the stop.
+**Stop run** doesn't prevent later provider requests or application retries from creating a new billable sandbox. Stop unwanted work through your provider first, and disable any automatic retries in your application. With Claude Managed Agents, a command that's already on its way can still run for a few seconds after the stop.
 
 ## Sandbox sizes
 
@@ -161,7 +182,7 @@ Setup scripts and secret values are write-only. Leave the value empty when you e
 
 ## Sandbox architecture
 
-Each connection's runs use one CPU architecture: `amd64` for x86-64, the default, or `arm64` for ARM64. To change it, open the connection's **General** section in [**Settings** > **Managed Runs**](/orgs/_/settings/agent-runs), select a **Sandbox architecture**, and click **Save**. The change applies to new runs and can take up to ten minutes. Through the API, the connection's `sandboxArchitecture` field holds the same value. Depot agents and Cursor connections don't take a sandbox architecture.
+Each connection's runs use one CPU architecture: `amd64` for x86-64, the default, or `arm64` for ARM64. To change it, open the connection's **General** section in [**Settings** > **Managed Runs**](/orgs/_/settings/agent-runs), select a **Sandbox architecture**, and click **Save**. The change applies to new runs and can take up to ten minutes. Through the API, the connection's `sandboxArchitecture` field holds the same value. Depot agents don't take a sandbox architecture.
 
 Depot's agent image is built for `amd64` only. An `arm64` run boots Depot's base ARM64 image, or the connection's [sandbox image](#sandbox-images) when it has one, and installs the agent during setup.
 
@@ -212,13 +233,11 @@ Each run boots the first image that applies: its repository's or orb type's imag
 
 The image must be a Depot snapshot image in your organization's Depot registry, such as one built with `depot/snapshot-action`. Depot checks the registry when you save. Standard container images aren't supported.
 
-If Depot can't find or boot the image, the run fails with `sandbox_unavailable` before the agent starts, and its failure details name the image. Depot agents and Cursor connections don't take sandbox images.
+If Depot can't find or boot the image, the run fails with `sandbox_unavailable` before the agent starts, and its failure details name the image. Depot agents don't take sandbox images.
 
 A sandbox image isn't a [workspace snapshot](#session-continuity). The sandbox image is where every new run starts. Workspace snapshots carry one session's files from one sandbox to the next.
 
 ## Run secrets
-
-{/* gate: managed_agents_run_config. Remove this section if the gate isn't open when this ships. */}
 
 Give your agent its own credentials, such as a package registry token, by adding them in the connection's **Run secrets** section in [**Settings** > **Managed Runs**](/orgs/_/settings/agent-runs). Each run that connection starts can access every run secret as an environment variable in its sandbox. Only organization owners can add or delete run secrets.
 
@@ -234,7 +253,7 @@ Run secrets have these limits:
 - Names that Depot or the provider sets are reserved, such as `PATH`, `HOME`, and names that start with `DEPOT_` or `ANTHROPIC_`. The one exception is [`DEPOT_TOKEN`](#use-your-own-depot-token).
 - Each value is at most 32 KiB and fits on one line. Base64-encode a value with line breaks, such as a private key.
 - Each connection holds at most 50 run secrets.
-- Depot agents and Cursor connections don't take run secrets.
+- Depot agents don't take run secrets.
 
 ### Use your own Depot token
 
@@ -244,15 +263,11 @@ The agent can read this token like any other run secret, so give it only the acc
 
 ### Send a secret only to listed hosts
 
-{/* gate: managed_agents_proxied_secrets. Remove this section if the gate isn't open when this ships. */}
-
 To keep a value out of the sandbox entirely, list hostnames in **Send only to hosts** when you add the run secret. The run then gets the placeholder `${secrets.NAME}` instead of the value. Depot puts the real value into request headers sent through its gateway to those hosts, and never into the run. Each run secret can list a maximum of 16 hosts.
 
 Depot writes instructions into the sandbox that tell the agent how to send those requests through the gateway. Agents that run inside the sandbox, such as Amp, Claude Code, and OpenAI agents, read them automatically.
 
 ### Use host-bound secrets with Claude Managed Agents
-
-{/* gate: managed_agents_proxied_secrets. Remove this section if the gate isn't open when this ships. */}
 
 Claude Managed Agents runs its agent loop at Anthropic, outside the sandbox, so it doesn't read those instructions. Without them, the agent sends the placeholder text instead of the value, and a server that ignores it may still return success. When a Claude Managed Agents connection has a secret sent only to listed hosts, its **Run secrets** section shows this text under **Show system prompt**, with a copy button. Add it to your agent's system prompt:
 
@@ -274,8 +289,6 @@ curl --noproxy '*' "$DEPOT_AGENT_GATEWAY_URL/<host>/<path>" \
 
 ## GitHub access for runs
 
-{/* gate: managed_agents_run_config. Remove this section if the gate isn't open when this ships. */}
-
 To let runs clone and push to your repositories through Depot's Code Access app instead of a personal access token, select **Give runs GitHub access via Depot's Code Access app** in the connection's **GitHub access** section in [**Settings** > **Managed Runs**](/orgs/_/settings/agent-runs). Then choose which repositories runs can **Read** and which they can **Write** to. Write access includes read access. Runs get one-hour GitHub tokens. A GitHub API request whose path names a repository, such as `/repos/{owner}/{name}/...`, gets a token for that repository. A request whose path names no repository, such as `/graphql`, gets one token covering all the selected repositories, even when the query itself names one repository. That token is read-only unless every selected repository has **Write**.
 
 The repository list comes from the repositories Depot's Code Access app can reach in your organization. If the app loses access to a repository you selected, the settings mark it and runs no longer get access to it.
@@ -283,8 +296,6 @@ The repository list comes from the repositories Depot's Code Access app can reac
 To use your own token instead, add it as a run secret named `GH_TOKEN`.
 
 ## Use the Depot CLI in a run
-
-{/* gate: managed_agents_run_depot_token. Remove this section if the gate isn't open when this ships. */}
 
 In every run, the `depot` CLI is signed in as your organization. You don't need to set a token.
 
@@ -296,8 +307,6 @@ To give the CLI more access, such as starting container builds, [use your own De
 
 ### Limit the CLI to reading
 
-{/* DEP-8147 (app#4527, api#6535): the per-connection token role. Remove this section if the selector isn't shipped when this ships. */}
-
 To take the Depot CI run controls away from a connection's runs, open [**Settings** > **Managed Runs**](/orgs/_/settings/agent-runs), click **Run settings** for the connection, and set **Depot API token role** to **Read-only**. **Default** keeps the access listed earlier in this section. **Read-only** keeps the same reads and refuses starting, dispatching, cancelling, rerunning, and retrying CI runs, workflows, and jobs.
 
 The role takes effect at once, for runs already in progress too. Existing connections keep **Default**. A run secret named `DEPOT_TOKEN` is [your own token](#use-your-own-depot-token), and the role doesn't limit it.
@@ -306,15 +315,11 @@ The role governs only `DEPOT_TOKEN`. The sandbox uses its own credentials for [D
 
 ### Turn off Depot Cache for runs
 
-{/* DEP-8147 (app#4527, api#6535): the per-connection Depot Cache switch. Remove this section if the switch isn't shipped when this ships. */}
-
 Each run's sandbox gets its own Depot Cache token with read and write access to your organization's cache, as described under [Depot Cache](#depot-cache). The token has no read-only mode, and the Depot API token role doesn't govern it. To keep a connection's runs away from the cache, open **Run settings** for the connection, turn off the **Depot Cache** switch, and click **Save**. It's on by default. Off starts each run's sandbox without the cache token, environment variables, and config files that Depot adds. Cache credentials you supply yourself, such as a token in a run secret or a config file in your repository, still work.
 
 The switch applies to runs started after the change, including runs that resume from a snapshot. A sandbox already running keeps what it booted with. The token role, by contrast, applies to running runs at once.
 
 ## Setup script
-
-{/* gate: managed_agents_run_config. Remove this section if the gate isn't open when this ships. */}
 
 To install tools or prepare files before the agent starts, add a setup script in the connection's **Setup script** section in [**Settings** > **Managed Runs**](/orgs/_/settings/agent-runs). Drop the script file onto the page, or select **Choose file**. Only organization owners can change it.
 
@@ -336,8 +341,6 @@ On a Claude Code connection, a repository can have its own setup script. On an A
 Each row's script follows the same rules as the connection's script. A connection can have scripts for up to 100 rows. To change a row's script, select **Replace** in its cell. To go back to the connection's script, select **Remove** in the cell. The Default row's cell shows the connection's script and links to this section.
 
 ## Use MCP servers in runs
-
-{/* gate: managed_agents_run_config. Remove this section if the gate isn't open when this ships. */}
 
 Runs can call tools from MCP servers. Configure them in the connection's **MCP servers** section in [**Settings** > **Managed Runs**](/orgs/_/settings/agent-runs). The section lists the servers that runs on this connection can use: the servers you added for this connection, plus your organization's servers, which are tagged **Organization**.
 
@@ -381,7 +384,9 @@ Included minutes are measured at 2 vCPUs. Larger sandboxes consume the pool prop
 
 The included minutes aren't a hard cap. Additional usage is billed automatically at $0.00005 per vCPU-second on Developer and Startup. A 4-vCPU sandbox costs $0.0002 per second after the shared allowance is used.
 
-Depot charges for sandbox compute. Your agent provider's model usage and subscription charges are separate.
+Depot charges for sandbox compute, including [idle holds, waiting, setup, and failed runs](#billable-waiting-and-failure-cases). Your agent provider's model usage and subscription charges are separate.
+
+For example, a five-minute idle hold on the default 4-vCPU sandbox consumes 10 shared sandbox minutes. After the included allowance is used, that hold costs $0.06 at the Developer and Startup rate. That figure covers compute only.
 
 <CTA href="/sign-up" button="Try it free for 7 days" data-ph-capture-attribute-button-id="managed-agents-docs-cta">
   Try out Depot free for 7 days, no credit card required.
@@ -393,7 +398,7 @@ Plans also include separate [container build](/docs/container-builds/overview) a
 
 - **Platform**: Managed Agents sandboxes run Linux on x86-64 or ARM64, chosen per connection. See [Sandbox architecture](#sandbox-architecture).
 - **Depot CI secrets**: Managed Agents doesn't currently inject your organization's Depot CI secrets into sandbox commands. Provider credentials are handled separately. To use Depot CI secrets with your own agents, [configure secrets through the Sandbox SDK](/docs/api/sandbox-sdk-reference#use-depot-ci-secrets).
-- **Workspace snapshots**: Snapshots preserve files, not running processes. Managed Agents snapshots exclude dependency and cache directories such as `node_modules`, `.venv`, and `target`. Reinstall excluded dependencies when a session starts in a new sandbox. See [Session continuity](#session-continuity) for how saved files are restored.
+- **Workspace snapshots**: Snapshots preserve files only, and running processes end with the sandbox. File-based snapshots for Claude Code, Claude Managed Agents, OpenAI, and Devin exclude dependency and cache directories such as `node_modules`, `.venv`, and `target`. Reinstall excluded dependencies when a session starts in a new sandbox. Amp uses [orb snapshots](/docs/managed-agents/amp#when-the-orb-stops) instead. See [Session continuity](#session-continuity) for how saved files are restored.
 
 ## Next steps
 

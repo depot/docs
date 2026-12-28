@@ -47,7 +47,7 @@ depot ci dispatch --repo depot/cli --workflow deploy.yml --ref main \
   --input environment=staging --input dry_run=true
 ```
 
-For Origin and Entire repositories, see the [Origin integration](/docs/ci/integrations/origin) and [Entire integration](/docs/ci/integrations/entire). Use the full repository name with `--repo`. Dispatch uses the workflow's registered forge and does not accept `--forge`.
+For a Depot Code repository, pass the repository name as it appears in Depot Code. For Origin and Entire repositories, see the [Origin integration](/docs/ci/integrations/origin) and [Entire integration](/docs/ci/integrations/entire). Use the full repository name with `--repo`. Dispatch uses the workflow's registered forge and does not accept `--forge`.
 
 The `--workflow` flag takes the workflow file's basename (for example `deploy.yml`), not the full `.depot/workflows/deploy.yml` path.
 
@@ -100,7 +100,7 @@ jobs:
 
 You can call `depot ci dispatch` from a running Depot CI job to start another workflow. Use a Depot organization or user API token for the dispatch request and pass it explicitly with `--token`.
 
-Depot CI injects a built-in `DEPOT_TOKEN` into each job, but that token only works for the current job attempt. It can't start new workflow runs. You also can't use the job's OIDC token directly to authorize `depot ci dispatch`.
+Depot CI injects a built-in `DEPOT_TOKEN` into each job, except jobs from untrusted pull requests and jobs that run a reusable workflow from another repository. That token only works for the current job attempt. On a GitHub repository, it can't start new workflow runs. On a standalone Depot Code repository, a job with `actions: write` permission can use it with `depot ci dispatch` to start workflows in its own repository. You also can't use the job's OIDC token directly to authorize `depot ci dispatch`.
 
 Store the API token as a Depot CI secret under a non-reserved name, such as `DEPOT_ORG_TOKEN`, then pass it to the command:
 

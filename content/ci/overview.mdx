@@ -4,8 +4,6 @@ ogTitle: Overview of Depot CI
 description: Learn about Depot CI, a programmable CI engine that runs your GitHub Actions workflows entirely within Depot's infrastructure.
 ---
 
-import {CTA} from '~/components/marketing/post/common/PostCTA'
-
 Depot CI is a programmable CI system for engineers and agents. Workflows in Depot CI run entirely on Depot compute with built-in job visibility, debuggability, and control. GitHub Actions is the first syntax Depot CI supports: migrate your existing GitHub Actions workflows, and get fast, reliable runs on optimized infrastructure.
 
 ## Switching to Depot CI
@@ -79,7 +77,7 @@ Your original `.github/` workflows continue running on GitHub in parallel until 
       </td>
       <td>
         <ul>
-          <li>[Run a workflow against your local working tree](/docs/ci/how-to-guides/manage-workflow-runs#run-against-uncommitted-changes) without pushing to GitHub first.</li>
+          <li>[Run a workflow against your local working tree](/docs/ci/how-to-guides/manage-workflow-runs#run-workflows-with-local-changes) without pushing to GitHub first.</li>
           <li>Uncommitted changes are automatically patched into the job after checkout.</li>
           <li>Pass <code>--job</code> to run a subset of jobs.</li>
         </ul>
@@ -106,6 +104,17 @@ Your original `.github/` workflows continue running on GitHub in parallel until 
           <li>View and manage all workflows from the <a href="/orgs/_/workflows">Depot CI</a> page in your Depot dashboard.</li>
           <li>Retry failed jobs without re-running the entire workflow.</li>
           <li>See job-level metrics, step-level timing, and CPU and memory usage for your workflows.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Network policies</strong>
+      </td>
+      <td>
+        <ul>
+          <li>Control outbound network access with reusable allow and deny profiles across all repositories or overridden per repository and workflow.</li>
+          <li>Inspect DNS queries, outbound connections, and policy decisions per job or across your organization. Learn more about <a href="/docs/network-policies">network policies</a>.</li>
         </ul>
       </td>
     </tr>
@@ -139,56 +148,64 @@ For the full compatibility matrix, see [Depot CI compatibility with GitHub Actio
 
 ## Pricing
 
-Depot CI, [Depot Sandboxes](/docs/sandboxes/overview), and [Managed Agents](/docs/managed-agents/overview) share one pool of included sandbox minutes. There's no separate allowance for each product. Compute is tracked and billed by the second, with no one-minute minimum per run.
-
-Included minutes are measured at 2 vCPUs. Larger sandboxes consume the pool proportionally faster. For example, a 4-vCPU sandbox uses 2 included minutes for every minute it runs.
+Depot CI, [Depot Sandboxes](/docs/sandboxes/overview), [Managed Agents](/docs/managed-agents/overview), and [Depot Review Agents](/docs/review-agents/overview) share one pool of included sandbox minutes. Compute is tracked and billed by the second, with no one-minute minimum per run.
 
 |                                | Developer plan                            | Startup plan                               | Business plan |
 | ------------------------------ | ----------------------------------------- | ------------------------------------------ | ------------- |
 | **Plan cost**                  | $20/month                                 | $200/month                                 | Custom        |
-| **Shared sandbox minutes**     | 2,000/month                               | 20,000/month                               | Custom        |
+| **Included sandbox minutes**   | 2,000/month                               | 20,000/month                               | Custom        |
 | **Additional compute**         | $0.00005/vCPU-second                      | $0.00005/vCPU-second                       | Custom        |
 | **Cache and registry storage** | 25 GB included<br/>+ $0.20/GB/month after | 250 GB included<br/>+ $0.20/GB/month after | Custom        |
 
-The included minutes aren't a hard cap. Additional usage is billed automatically at $0.00005 per vCPU-second on Developer and Startup. A 2-vCPU sandbox costs $0.0001 per second after the shared allowance is used. For rates by size, see [Depot CI sandboxes](#depot-ci-sandboxes).
-
-<CTA href="/sign-up" button="Try it free for 7 days" data-ph-capture-attribute-button-id="ci-docs-cta">
-  Try out Depot free for 7 days, no credit card required.
-</CTA>
+Depot bills additional usage automatically at $0.00005 per vCPU-second on Developer and Startup plans. A 2-vCPU sandbox costs $0.0001 per second after the included sandbox minutes are used. For rates by size, see [Depot CI sandboxes](#depot-ci-sandboxes). macOS sandboxes cost $0.08 per minute, billed per second.
 
 Plans also include separate [container build](/docs/container-builds/overview) and [GitHub Actions runner](/docs/github-actions/overview) minutes. See [Pricing](/pricing) for plan features and costs.
 
+### How included minutes work
+
+Included minutes are measured at 2 vCPUs. Larger Linux sandboxes and macOS sandboxes consume the pool proportionally faster. For example, a 4-vCPU Linux sandbox uses 2 included minutes for every minute it runs.
+
+A macOS sandbox uses about 13.3 included minutes for every minute it runs. With no other sandbox usage, the included sandbox minutes cover 150 macOS minutes on Developer or 1,500 on Startup.
+
 ## Depot CI sandboxes
 
-Depot CI runs your workflows in x86_64 and Arm64 sandboxes. Sandboxes can use from 2 CPUs/8 GB of memory up to 64 CPUs/256 GB of memory. The default sandbox image is based on Ubuntu 24.04. The default `node` on `PATH` is Node.js 22, the same as GitHub's `ubuntu-24.04` image, and you can use `actions/setup-node` for another version. JavaScript actions run on their own Node.js runtime, described in [Action types](/docs/ci/compatibility#action-types).
+Depot CI runs your workflows in x86_64 and Arm64 sandboxes. Linux sandboxes can use from 2 CPUs/8 GB of memory up to 64 CPUs/256 GB of memory. The default sandbox image is based on Ubuntu 24.04. The default `node` on `PATH` is Node.js 22, the same as GitHub's `ubuntu-24.04` image, and you can use `actions/setup-node` for another version. JavaScript actions run on their own Node.js runtime, described in [Action types](/docs/ci/compatibility#action-types).
 
-Larger sandboxes consume the shared sandbox minutes included in your plan faster and cost more per second for extra usage. For example, a 4-CPU sandbox uses 2 minutes for every 1 minute of running time.
+See [Pricing](#pricing) for how sandboxes consume included minutes.
 
 Use a _Label_ from the tables below in the `runs-on` key of your workflow. For [custom images](/docs/ci/how-to-guides/custom-images), use a _Sandbox size_ paired with a Depot Registry custom image URL in the `runs-on` key.
 
-Depot CI doesn't provide sandboxes for macOS or Windows. Labels for those runner types (as listed in [Depot GitHub Actions runner types](/docs/github-actions/runner-types)) aren't compatible with Depot CI.
+Depot CI doesn't provide Windows sandboxes.
 
 ### x86_64 sandboxes
 
-| Label                   | Sandbox size | CPUs | Memory | Per-second price | Plan minutes multiplier |
-| :---------------------- | :----------- | :--- | :----- | :--------------- | :---------------------- |
-| `depot-ubuntu-24.04`    | `2x8`        | 2    | 8 GB   | $0.0001          | 1x                      |
-| `depot-ubuntu-24.04-4`  | `4x16`       | 4    | 16 GB  | $0.0002          | 2x                      |
-| `depot-ubuntu-24.04-8`  | `8x32`       | 8    | 32 GB  | $0.0004          | 4x                      |
-| `depot-ubuntu-24.04-16` | `16x64`      | 16   | 64 GB  | $0.0008          | 8x                      |
-| `depot-ubuntu-24.04-32` | `32x128`     | 32   | 128 GB | $0.0016          | 16x                     |
-| `depot-ubuntu-24.04-64` | `64x256`     | 64   | 256 GB | $0.0032          | 32x                     |
+| Label                   | Sandbox size | CPUs | Memory | Per-second price | Included minutes multiplier |
+| :---------------------- | :----------- | :--- | :----- | :--------------- | :-------------------------- |
+| `depot-ubuntu-24.04`    | `2x8`        | 2    | 8 GB   | $0.0001          | 1x                          |
+| `depot-ubuntu-24.04-4`  | `4x16`       | 4    | 16 GB  | $0.0002          | 2x                          |
+| `depot-ubuntu-24.04-8`  | `8x32`       | 8    | 32 GB  | $0.0004          | 4x                          |
+| `depot-ubuntu-24.04-16` | `16x64`      | 16   | 64 GB  | $0.0008          | 8x                          |
+| `depot-ubuntu-24.04-32` | `32x128`     | 32   | 128 GB | $0.0016          | 16x                         |
+| `depot-ubuntu-24.04-64` | `64x256`     | 64   | 256 GB | $0.0032          | 32x                         |
 
 ### Arm64 sandboxes
 
-| Label                       | Sandbox size | CPUs | Memory | Per-second price | Plan minutes multiplier |
-| :-------------------------- | :----------- | :--- | :----- | :--------------- | :---------------------- |
-| `depot-ubuntu-24.04-arm`    | `2x8`        | 2    | 8 GB   | $0.0001          | 1x                      |
-| `depot-ubuntu-24.04-arm-4`  | `4x16`       | 4    | 16 GB  | $0.0002          | 2x                      |
-| `depot-ubuntu-24.04-arm-8`  | `8x32`       | 8    | 32 GB  | $0.0004          | 4x                      |
-| `depot-ubuntu-24.04-arm-16` | `16x64`      | 16   | 64 GB  | $0.0008          | 8x                      |
-| `depot-ubuntu-24.04-arm-32` | `32x128`     | 32   | 128 GB | $0.0016          | 16x                     |
-| `depot-ubuntu-24.04-arm-64` | `64x256`     | 64   | 256 GB | $0.0032          | 32x                     |
+| Label                       | Sandbox size | CPUs | Memory | Per-second price | Included minutes multiplier |
+| :-------------------------- | :----------- | :--- | :----- | :--------------- | :-------------------------- |
+| `depot-ubuntu-24.04-arm`    | `2x8`        | 2    | 8 GB   | $0.0001          | 1x                          |
+| `depot-ubuntu-24.04-arm-4`  | `4x16`       | 4    | 16 GB  | $0.0002          | 2x                          |
+| `depot-ubuntu-24.04-arm-8`  | `8x32`       | 8    | 32 GB  | $0.0004          | 4x                          |
+| `depot-ubuntu-24.04-arm-16` | `16x64`      | 16   | 64 GB  | $0.0008          | 8x                          |
+| `depot-ubuntu-24.04-arm-32` | `32x128`     | 32   | 128 GB | $0.0016          | 16x                         |
+| `depot-ubuntu-24.04-arm-64` | `64x256`     | 64   | 256 GB | $0.0032          | 32x                         |
+
+### macOS Arm64 sandboxes
+
+| Label            | Sandbox size | CPUs | Memory | Per-second price |
+| :--------------- | :----------- | :--- | :----- | :--------------- |
+| `depot-macos-15` | `7x20`       | 7    | 20 GB  | $0.00133         |
+| `depot-macos-26` | `8x20`       | 8    | 20 GB  | $0.00133         |
+| `depot-macos-27` | `8x20`       | 8    | 20 GB  | $0.00133         |
 
 ## FAQ
 

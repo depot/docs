@@ -4,7 +4,7 @@ ogTitle: How to debug a failing Depot CI job with SSH
 description: Learn how to SSH into a Depot CI job to interactively debug failures and inspect the job environment.
 ---
 
-Debug a Depot CI job using SSH to inspect the sandbox running the job.
+You can open a shell on a Depot CI job with SSH. Attach to a job that's already running with `depot ci ssh`. To debug a job that failed, run it again with `depot ci run --ssh-after-step <n>` so it pauses right before the failing step. You get a shell on the sandbox running the job, so you can rerun the failing command, read the full output, and inspect files and environment variables.
 
 ## How it works
 
@@ -160,5 +160,3 @@ Some examples of tasks you can do in the sandbox environment over SSH:
 To end the session, press `CTRL` + `D` or type `exit`.
 
 For tmate sessions, the tmate step completes and the remaining workflow steps resume running after you exit.
-
-{/* TODO: Add session duration / timeout? */}
