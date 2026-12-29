@@ -43,7 +43,9 @@ Rates, discounts, subscriptions, credits, taxes, and invoice adjustments are not
 
 ## API
 
-Use an organization API token or an organization-scoped reader token with usage access. The token determines the organization. Personal user tokens, including tokens from `depot login`, are not supported. An `x-depot-org` header does not change the token's organization. Project lookups outside the authenticated organization return `NotFound`.
+Set `DEPOT_TOKEN` to an [organization API token](/docs/api/authentication#generating-an-api-token) before running the example below. Organization API tokens created in the Depot dashboard also grant write access. The usage API doesn't accept personal tokens, including those from `depot login`.
+
+The token determines the organization. The `x-depot-org` header can't override it. Project lookups outside the token's organization return `NotFound`.
 
 ```sh
 curl --fail-with-body https://api.depot.dev/depot.core.v1.UsageAnalyticsService/GetOrganizationUsageSeries \
@@ -71,6 +73,8 @@ Additional reads are `GetUsageReport` and `GetCurrentPeriodUsage`. The report av
 
 ## CLI
 
+Set `DEPOT_TOKEN` to an organization API token or pass the token with the `--token` flag. The token selects the organization. Running `depot org switch` doesn't change it. Usage commands never prompt you to log in.
+
 ```sh
 # Daily organization usage for an explicit period
 depot usage series --start 2026-10-01T00:00:00Z --end 2026-10-08T00:00:00Z --output json
@@ -86,7 +90,9 @@ depot usage series --project PROJECT_ID \
 
 Repeat `--product` for selected series products. Breakdown combinations are `container-builds/project`, `github-actions/repository`, `github-actions/runner`, `github-actions/job`, `depot-ci/repository`, `depot-ci/workflow`, and `test-results/repository`. Use repeatable `--repo`, `--project`, `--workflow-path`, or `--workflow-key` filters where supported. The CLI rejects incompatible filters.
 
-Each invocation returns one page. Pass `--page-token` to continue with the same filters; use `--page-size` to choose the page size. Supply an organization API token or reader token through `DEPOT_TOKEN` or `--token`. The token selects the organization; `depot org switch` does not change it. These commands never start an interactive login. The additional reads are `depot usage report` and `depot usage current`.
+Each `depot usage breakdown` invocation returns one page. Pass `--page-token` to continue with the same filters. Use `--page-size` to choose the page size.
+
+You can also run `depot usage report`, `depot usage current`, and `depot usage agents`.
 
 ## Node SDK and comparing periods
 

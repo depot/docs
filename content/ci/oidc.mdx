@@ -94,6 +94,9 @@ Common patterns:
 - Everything in your Origin namespace: `spiffe://identity.depot.dev/org/<orgID>/ci/origin/<owner>/*`
 - A specific repository: `spiffe://identity.depot.dev/org/<orgID>/ci/github/<owner>/<repo>/*`
 - A specific branch: `spiffe://identity.depot.dev/org/<orgID>/ci/github/<owner>/<repo>/ref/refs/heads/main/sandbox/*`
+- Pull request runs of a repository: `spiffe://identity.depot.dev/org/<orgID>/ci/github/<owner>/<repo>/ref/refs/pull/*/merge/sandbox/*`
+
+The subject of an open pull request's `pull_request` run contains `ref/refs/pull/<number>/merge`, not its source or target branch. A policy for `refs/heads/main` doesn't accept that run, even if the pull request comes from `main`. For Origin-hosted repositories, the ref is `refs/changes/<number>/merge`. After a merge, the `pull_request` run for the `closed` activity type contains the branch that the pull request was merged into.
 
 ### Matching precisely on your cloud provider
 
