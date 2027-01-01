@@ -27,6 +27,23 @@ Sign in to Depot when your application prompts you, then select your organizatio
 
 Follow the setup instructions for your application. Use the linked provider guides for current UI navigation, configuration options, and access requirements.
 
+### Agent Foundation (a13n)
+
+Use the [Depot integration listing on Agent Foundation](https://a13n.dev/integrations/#depot), or add this Harness UI MCP server configuration for `https://mcp.depot.dev/mcp` with OAuth dynamic client registration:
+
+```yaml
+schema_version: "2"
+kind: mcp_server
+id: mcp-depot
+name: Depot
+transport:
+  url: https://mcp.depot.dev/mcp
+  oauth:
+    registration: dcr
+```
+
+Complete OAuth sign-in in your browser and select your Depot organization when prompted.
+
 ### ChatGPT
 
 In ChatGPT on the web, create a custom MCP plugin. Use `depot` as the name, `https://mcp.depot.dev/mcp` as the server URL, and OAuth authentication. Install the custom plugin you created and connect your Depot account. Select it with `@` in your conversation so your agent can use its tools.
